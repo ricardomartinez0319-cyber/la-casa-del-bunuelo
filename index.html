@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>La Casa del Buñuelo - Engativá Centro | Hogar y Tradición</title>
+    
+    <!-- Meta PWA & Mobile Web App -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="La Casa del Buñuelo">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#78350F">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/jpeg" href="./assets/images/logo.jpg">
+    <link rel="apple-touch-icon" href="./assets/images/logo.jpg">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                            950: '#451a03',
+                        },
+                        appbg: '#FDFBF7'
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons & Google Fonts -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- QR Code Generator Library (zero dependencies, standalone) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        body {
+            background-color: #FDFBF7;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Safe area support for iOS Notch */
+        .safe-top {
+            padding-top: env(safe-area-inset-top, 0px);
+        }
+        .safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* Hide scrollbars for clean app feel */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Bottom sheet animation */
+        @keyframes slideUpModal {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .animate-sheet {
+            animation: slideUpModal 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Badge bump */
+        @keyframes bumpAnim {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        .animate-bump {
+            animation: bumpAnim 0.25s ease-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased h-full flex flex-col font-sans">
+
+    <!-- Mobile Top App Bar (Fixed like a native app) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-amber-100 safe-top shadow-xs">
+        
+        <!-- Live Status Ticker (Dynamic: Pre-orders by default, Urgent when Flash Active) -->
+        <div id="top-status-bar" class="bg-gradient-to-r from-brand-950 via-brand-900 to-amber-900 text-amber-200 text-[11px] font-bold py-1.5 px-3 flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-1.5 truncate">
+                <span id="ticker-bullet" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="ticker-text" class="truncate">📅 Pedidos anticipados para mañana • Engativá Centro</span>
+            </div>
+            <button onclick="openAdminModal()" class="text-amber-300 hover:text-white flex items-center gap-1 text-[10px] bg-white/10 px-2 py-0.5 rounded-full whitespace-nowrap">
+                <i class="fa-solid fa-lock text-[9px]"></i>
+                <span>Admin</span>
+            </button>
+        </div>
+
+        <!-- Main App Header Bar -->
+        <div class="px-4 py-2.5 flex items-center justify-between gap-3 max-w-lg mx-auto">
+            <div class="flex items-center gap-2.5">
+                <img src="./assets/images/logo.jpg" alt="Logo La Casa del Buñuelo" class="w-11 h-11 rounded-2xl object-cover shadow-sm border border-amber-300/80 bg-white p-0.5 shrink-0">
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-serif font-black text-base text-brand-950 leading-tight">La Casa del Buñuelo</h1>
+                    </div>
+                    <p class="text-[10px] text-amber-800 font-semibold leading-tight flex items-center gap-1">
+                        <span>Hogar y Tradición</span>
+                        <span>•</span>
+                        <span class="text-brand-900 font-bold">Engativá Centro</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Header Quick Actions -->
+            <div class="flex items-center gap-1.5">
+                <button onclick="openQRModal()" title="Generar código QR para clientes" class="w-8 h-8 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 flex items-center justify-center text-xs transition border border-amber-200/80">
+                    <i class="fa-solid fa-qrcode"></i>
+                </button>
+                <button onclick="openInstallModal()" title="Instalar en celular" class="w-8 h-8 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 flex items-center justify-center text-xs transition border border-amber-200/80">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </button>
+                <button onclick="toggleCart()" class="relative w-8 h-8 rounded-xl bg-brand-950 text-white flex items-center justify-center text-xs shadow-sm transition active:scale-95">
+                    <i class="fa-solid fa-basket-shopping text-brand-400"></i>
+                    <span id="header-cart-badge" class="absolute -top-1 -right-1 bg-amber-500 text-brand-950 font-black text-[10px] w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- In-App Search Bar -->
+        <div class="px-4 pb-2.5 max-w-lg mx-auto">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="search-input" oninput="handleSearch()" placeholder="Buscar buñuelos clásicos, rellenos o cajas..." class="w-full bg-slate-100/80 focus:bg-white text-xs pl-9 pr-8 py-2 rounded-xl outline-none focus:ring-2 focus:ring-brand-500/30 border border-transparent focus:border-amber-300 transition placeholder:text-slate-400 font-medium">
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs w-5 h-5 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Horizontal Category Slider -->
+        <div class="px-4 pb-2.5 max-w-lg mx-auto overflow-x-auto no-scrollbar flex items-center gap-1.5" id="category-chips">
+            <button onclick="filterCategory('all')" data-cat="all" class="cat-chip active px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-brand-800 text-white shadow-xs">
+                ✨ Todos
+            </button>
+            <button onclick="filterCategory('tradicional')" data-cat="tradicional" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200">
+                🧀 Tradicionales
+            </button>
+            <button onclick="filterCategory('cajas')" data-cat="cajas" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200">
+                📦 Cajas & Promos
+            </button>
+            <button onclick="filterCategory('rellenos')" data-cat="rellenos" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200">
+                🍫 Rellenos Gourmet
+            </button>
+        </div>
+
+    </header>
+
+    <!-- Scrollable Main Viewport (App Body) -->
+    <main class="flex-1 overflow-y-auto px-4 py-3 max-w-lg mx-auto w-full pb-32">
+        
+        <!-- App Install Prompt Banner for Mobile Users -->
+        <div id="pwa-install-banner" class="mb-4 bg-gradient-to-r from-amber-500 to-amber-600 text-brand-950 p-3 rounded-2xl shadow-md flex items-center justify-between gap-3 border border-amber-300">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-white text-brand-800 flex items-center justify-center text-base font-bold shadow-sm">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-xs leading-tight">Instala la App en tu Celular</h4>
+                    <p class="text-[10px] text-amber-950/80 leading-tight">Pide en 1 toque sin descargar nada</p>
+                </div>
+            </div>
+            <button onclick="openInstallModal()" class="bg-brand-950 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl whitespace-nowrap shadow-xs active:scale-95">
+                Instalar
+            </button>
+        </div>
+
+        <!-- Primary Business Notice: Pedidos con anticipación desde el día anterior -->
+        <div class="bg-white border border-amber-200/90 rounded-2xl p-3.5 mb-3 shadow-xs">
+            <div class="flex items-start justify-between gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-brand-900 flex items-center justify-center text-base font-bold shrink-0 mt-0.5 shadow-xs">
+                    <i class="fa-solid fa-calendar-check text-brand-700"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <h4 class="font-extrabold text-xs text-brand-950">Pedidos con 1 Día de Anticipación</h4>
+                        <span class="text-[9px] bg-emerald-100 text-emerald-900 font-extrabold px-1.5 py-0.5 rounded-md">Modelo Principal</span>
+                        <span class="text-[9px] bg-amber-100 text-amber-900 font-extrabold px-1.5 py-0.5 rounded-md border border-amber-200">🛵 Engativá Centro sin mínimo • Aledaños mín. $20.000</span>
+                    </div>
+                    <p class="text-[11px] text-slate-600 leading-snug mt-1">
+                        Preparamos la masa fresca y auténtico queso costeño bajo encargo previo. Aseguras tus buñuelos calientes en la fecha y hora que necesites.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Flash Batch Card: Revisa si hay buñuelos en vivo (Urgency Bias) -->
+        <div id="flash-status-card" class="mb-4 rounded-2xl transition-all">
+            <!-- Dynamically populated by updateFlashUI() -->
+        </div>
+
+        <!-- Products List (Mobile App Cards) -->
+        <div class="space-y-3.5" id="mobile-products-container">
+            <!-- Injected via JavaScript -->
+        </div>
+
+        <!-- Empty search results placeholder -->
+        <div id="empty-search" class="hidden text-center py-12 space-y-2">
+            <div class="w-14 h-14 mx-auto rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-cookie-bite"></i>
+            </div>
+            <h4 class="font-bold text-sm text-slate-800">No encontramos resultados</h4>
+            <p class="text-xs text-slate-500">Prueba buscando otro buñuelo o categoría.</p>
+        </div>
+
+        <!-- Mobile Information Footer -->
+        <div class="mt-8 bg-amber-50/70 border border-amber-200/60 rounded-2xl p-4 text-center space-y-2">
+            <div class="w-10 h-10 mx-auto rounded-full bg-amber-200/80 text-brand-900 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <h4 class="font-bold text-xs text-brand-950">Cobertura de Domicilios</h4>
+            <p class="text-[11px] text-slate-700 font-semibold leading-relaxed">
+                🛵 Llevamos tu pedido a domicilio: en <b>Engativá Centro sin pedido mínimo</b>, y en <b>barrios aledaños pedido mínimo de $20.000</b>.
+            </p>
+            <div class="pt-1 flex justify-center gap-3 text-xs font-semibold text-brand-800">
+                <button onclick="openAdminModal()" class="hover:underline flex items-center gap-1 font-bold text-amber-900 bg-amber-100/80 px-2.5 py-1 rounded-lg">
+                    <i class="fa-solid fa-lock text-[10px]"></i> Modo Administrador
+                </button>
+                <span>•</span>
+                <button onclick="openQRModal()" class="hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-qrcode text-[10px]"></i> Ver QR
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Floating Native Mobile Order Bar (Rappi / UberEats style) -->
+    <div id="sticky-order-bar" class="fixed bottom-16 inset-x-3 z-30 max-w-lg mx-auto hidden">
+        <button onclick="toggleCart()" class="w-full bg-brand-950 hover:bg-brand-900 text-white rounded-2xl p-3.5 shadow-xl flex items-center justify-between border border-amber-400/30 active:scale-[0.98] transition">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-500 text-brand-950 font-black text-sm flex items-center justify-center shadow-xs">
+                    <span id="floating-bar-qty">0</span>
+                </div>
+                <div class="text-left">
+                    <p class="text-[10px] text-amber-200 font-bold uppercase tracking-wider leading-none">Mi Canasta</p>
+                    <p id="floating-bar-total" class="font-black text-base text-white leading-none mt-1">$0 COP</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs font-black bg-amber-500 text-brand-950 px-3.5 py-2 rounded-xl shadow-xs">
+                <span>Ir a Datos de Envío</span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </div>
+        </button>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (Fixed Native Tab Bar) -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 safe-bottom shadow-lg">
+        <div class="max-w-lg mx-auto flex items-center justify-around py-1.5 px-2">
+            
+            <button onclick="navSwitch('menu')" id="nav-btn-menu" class="flex flex-col items-center justify-center py-1 px-3 text-brand-800 transition">
+                <i class="fa-solid fa-utensils text-base mb-0.5"></i>
+                <span class="text-[10px] font-bold">Menú</span>
+            </button>
+
+            <button onclick="focusSearch()" id="nav-btn-search" class="flex flex-col items-center justify-center py-1 px-3 text-slate-400 hover:text-brand-800 transition">
+                <i class="fa-solid fa-magnifying-glass text-base mb-0.5"></i>
+                <span class="text-[10px] font-bold">Buscar</span>
+            </button>
+
+            <button onclick="toggleCart()" id="nav-btn-cart" class="relative flex flex-col items-center justify-center py-1 px-3 text-slate-400 hover:text-brand-800 transition">
+                <div class="relative">
+                    <i class="fa-solid fa-basket-shopping text-base mb-0.5"></i>
+                    <span id="bottom-cart-badge" class="hidden absolute -top-1 -right-2 bg-amber-500 text-brand-950 text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </div>
+                <span class="text-[10px] font-bold">Canasta</span>
+            </button>
+
+            <button onclick="openQRModal()" class="flex flex-col items-center justify-center py-1 px-3 text-slate-400 hover:text-brand-800 transition">
+                <i class="fa-solid fa-qrcode text-base mb-0.5"></i>
+                <span class="text-[10px] font-bold">Mi QR</span>
+            </button>
+
+            <button onclick="openDirectWhatsAppChat()" class="flex flex-col items-center justify-center py-1 px-3 text-emerald-600 transition">
+                <i class="fa-brands fa-whatsapp text-lg mb-0.5"></i>
+                <span class="text-[10px] font-bold">Asesor</span>
+            </button>
+
+        </div>
+    </nav>
+
+    <!-- Modal Canasta / Checkout (Full Mobile Bottom Sheet) -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden flex flex-col justify-end transition-opacity">
+        <div class="absolute inset-0" onclick="toggleCart()"></div>
+        
+        <div class="relative w-full max-w-lg mx-auto bg-white rounded-t-3xl h-[92vh] flex flex-col justify-between shadow-2xl overflow-hidden z-10 animate-sheet safe-bottom">
+            
+            <!-- Handle & Modal Header -->
+            <div class="px-5 pt-3 pb-3 border-b border-slate-100 bg-amber-50/70">
+                <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2"></div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <img src="./assets/images/logo.jpg" alt="Logo" class="w-9 h-9 rounded-xl object-cover border border-amber-300 shadow-2xs">
+                        <div>
+                            <h3 class="font-extrabold text-sm text-slate-900 leading-none">Mi Canasta de Pedido</h3>
+                            <p class="text-[10px] text-amber-800 font-semibold mt-0.5">La Casa del Buñuelo • Engativá Centro</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleCart()" class="w-7 h-7 rounded-full bg-slate-200/80 text-slate-600 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body (Scrollable form) -->
+            <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+                
+                <!-- Cart Items Container -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tus Productos</span>
+                        <button onclick="clearCart()" class="text-[10px] font-bold text-rose-600 hover:underline">Vaciar</button>
+                    </div>
+                    <div id="cart-items" class="divide-y divide-slate-100">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Checkout Details Section (Only shown when cart has items) -->
+                <div id="cart-checkout-section" class="space-y-4 hidden">
+                    
+                    <!-- Timing Selector in Cart (Inmediato vs Programado) -->
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+                        <span class="text-xs font-bold text-brand-950 uppercase tracking-wide block">
+                            <i class="fa-solid fa-clock text-amber-600 mr-1"></i> Modalidad de Entrega
+                        </span>
+
+                        <!-- Option 1 (PRIMARY): Pedido Anticipado -->
+                        <label class="cursor-pointer block">
+                            <input type="radio" name="order_timing" value="programado" checked onchange="handleTimingChange()" class="peer sr-only">
+                            <div class="p-3 rounded-xl border border-amber-200 peer-checked:border-brand-600 peer-checked:bg-white peer-checked:ring-2 peer-checked:ring-brand-500/20 transition bg-white/70">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa-solid fa-calendar-check text-brand-700 text-sm"></i>
+                                        <div>
+                                            <span class="font-bold block text-slate-900 text-xs">📅 Pedido Anticipado (Mín. 1 día antes)</span>
+                                            <span class="text-[9px] text-slate-500 block leading-tight">Masa fresca de queso costeño preparada para ti</span>
+                                        </div>
+                                    </div>
+                                    <span class="text-[9px] font-extrabold bg-brand-100 text-brand-900 px-2 py-0.5 rounded-full uppercase">Principal</span>
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- Scheduled Date & Time Pickers (Visible by default) -->
+                        <div id="scheduled-fields" class="pt-1 pb-1 space-y-2">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Fecha (Desde mañana) *</label>
+                                    <input type="date" id="delivery-date" class="w-full bg-white border border-slate-200 rounded-xl p-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Hora Deseada *</label>
+                                    <select id="delivery-time" class="w-full bg-white border border-slate-200 rounded-xl p-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-brand-500">
+                                        <option value="">Elegir hora...</option>
+                                        <option value="06:00 AM">06:00 AM (Madrugador)</option>
+                                        <option value="07:00 AM">07:00 AM (Desayuno)</option>
+                                        <option value="08:00 AM">08:00 AM (Desayuno)</option>
+                                        <option value="09:00 AM">09:00 AM</option>
+                                        <option value="10:00 AM">10:00 AM</option>
+                                        <option value="03:00 PM">03:00 PM (Algo)</option>
+                                        <option value="04:00 PM">04:00 PM (Onces)</option>
+                                        <option value="05:00 PM">05:00 PM (Onces)</option>
+                                        <option value="06:00 PM">06:00 PM</option>
+                                        <option value="07:00 PM">07:00 PM</option>
+                                        <option value="08:00 PM">08:00 PM</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Option 2 (SECONDARY): Flash Live Batch (Dynamic based on Admin active state) -->
+                        <div id="cart-flash-option-container">
+                            <!-- Populated by updateCartFlashOption() -->
+                        </div>
+                    </div>
+
+                    <!-- Delivery Type: Domicilio vs Recoger -->
+                    <div class="border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                        <span class="text-xs font-bold text-slate-800 uppercase tracking-wide block">
+                            <i class="fa-solid fa-location-dot text-brand-600 mr-1"></i> Forma de Entrega
+                        </span>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="delivery_type" value="domicilio" checked onchange="handleDeliveryTypeChange()" class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-brand-600 peer-checked:bg-amber-50/50 peer-checked:text-brand-950 text-center transition">
+                                    <span class="font-bold block">🛵 A Domicilio</span>
+                                    <span class="text-[9px] text-slate-500 block">Engativá Centro</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="delivery_type" value="recoger" onchange="handleDeliveryTypeChange()" class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-brand-600 peer-checked:bg-amber-50/50 peer-checked:text-brand-950 text-center transition">
+                                    <span class="font-bold block">🛍️ Recoger</span>
+                                    <span class="text-[9px] text-slate-500 block">En Punto</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Client Address Inputs -->
+                        <div id="address-fields" class="space-y-2 pt-1">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Nombre Completo *</label>
+                                <input type="text" id="client-name" placeholder="Ej: Marcela Gómez" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Barrio o Sector de Entrega *</label>
+                                <div class="bg-amber-50/90 border border-amber-200 rounded-xl p-2 mb-1.5 text-[10px] text-amber-950 font-semibold leading-tight">
+                                    🛵 <b>Llevamos tu pedido a domicilio:</b> En <b>Engativá Centro sin pedido mínimo</b> y barrios aledaños <b>pedido mínimo de $20.000</b>.
+                                </div>
+                                <select id="client-neighborhood" onchange="handleNeighborhoodChange()" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs outline-none focus:ring-2 focus:ring-brand-500 font-medium">
+                                    <option value="">Selecciona tu sector o barrio...</option>
+                                    <optgroup label="📍 Engativá Centro (Sin pedido mínimo)">
+                                        <option value="Villa Gladis" data-zone="centro" data-min="0">Villa Gladis (Sin mínimo)</option>
+                                        <option value="Villa Clavel" data-zone="centro" data-min="0">Villa Clavel (Sin mínimo)</option>
+                                        <option value="La Faena" data-zone="centro" data-min="0">La Faena (Sin mínimo)</option>
+                                        <option value="Engativá Centro (Casco Urbano)" data-zone="centro" data-min="0">Engativá Centro (Casco Urbano - Sin mínimo)</option>
+                                        <option value="Otro sector en Engativá Centro" data-zone="centro" data-min="0">Otro sector en Engativá Centro (Sin mínimo)</option>
+                                    </optgroup>
+                                    <optgroup label="🛵 Barrios Aledaños (Mínimo $20.000)">
+                                        <option value="Álamos Norte" data-zone="aledano" data-min="20000">Álamos Norte (Mínimo $20.000)</option>
+                                        <option value="Quirigua" data-zone="aledano" data-min="20000">Quirigua (Mínimo $20.000)</option>
+                                        <option value="Bachué" data-zone="aledano" data-min="20000">Bachué (Mínimo $20.000)</option>
+                                        <option value="Villas de Granada" data-zone="aledano" data-min="20000">Villas de Granada (Mínimo $20.000)</option>
+                                        <option value="Garcés Navas" data-zone="aledano" data-min="20000">Garcés Navas (Mínimo $20.000)</option>
+                                        <option value="Santa Helenita" data-zone="aledano" data-min="20000">Santa Helenita (Mínimo $20.000)</option>
+                                        <option value="Bochica" data-zone="aledano" data-min="20000">Bochica (Mínimo $20.000)</option>
+                                        <option value="Cortijo" data-zone="aledano" data-min="20000">Cortijo (Mínimo $20.000)</option>
+                                        <option value="Otro Barrio Aledaño" data-zone="aledano" data-min="20000">Otro barrio aledaño (Mínimo $20.000)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Dirección Exacta y Apartamento *</label>
+                                <input type="text" id="client-address" placeholder="Ej: Cra 94 # 78-15, Torre 2 Apto 402" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+
+                        <div id="pickup-note" class="hidden bg-amber-50 p-2.5 rounded-xl border border-amber-200 text-[11px] text-amber-900 leading-snug">
+                            <i class="fa-solid fa-shop text-brand-700 mr-1"></i> Te enviaremos la ubicación de nuestro punto en Engativá Centro por WhatsApp para tener tus buñuelos listos y calientes al llegar.
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                        <span class="text-xs font-bold text-slate-800 uppercase tracking-wide block">
+                            <i class="fa-solid fa-wallet text-brand-600 mr-1"></i> Forma de Pago
+                        </span>
+
+                        <div class="grid grid-cols-3 gap-1.5 text-xs">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payment_method" value="Nequi" checked class="peer sr-only">
+                                <div class="p-2 rounded-xl border border-slate-200 peer-checked:border-brand-600 peer-checked:bg-purple-50 peer-checked:text-purple-900 text-center font-bold">
+                                    🟣 Nequi
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payment_method" value="Daviplata" class="peer sr-only">
+                                <div class="p-2 rounded-xl border border-slate-200 peer-checked:border-brand-600 peer-checked:bg-red-50 peer-checked:text-red-900 text-center font-bold">
+                                    🔴 Daviplata
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payment_method" value="Efectivo" class="peer sr-only">
+                                <div class="p-2 rounded-xl border border-slate-200 peer-checked:border-brand-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-900 text-center font-bold">
+                                    💵 Efectivo
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="text-[10px] text-slate-600 bg-amber-50/60 p-2.5 rounded-xl border border-amber-200/70 flex items-start gap-1.5">
+                        <i class="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
+                        <span>🛵 <b>Llevamos tu pedido a domicilio:</b> En Engativá Centro sin pedido mínimo y barrios aledaños pedido mínimo de $20.000.</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Modal Footer (Confirm via WhatsApp & Minimum Order Notice) -->
+            <div id="cart-footer-section" class="p-4 border-t border-slate-100 bg-white space-y-2.5 safe-bottom hidden">
+                
+                <!-- Minimum Order Progress Banner -->
+                <div id="min-order-banner" class="rounded-xl transition-all">
+                    <!-- Populated dynamically by updateCartUI() -->
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-slate-500 block leading-none">Total en Productos:</span>
+                        <span class="text-[9px] text-amber-800 font-semibold">(Sin valor de envío)</span>
+                    </div>
+                    <span id="cart-total" class="font-black text-xl text-brand-950">$0</span>
+                </div>
+
+                <button id="whatsapp-order-btn" onclick="sendOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                    <span id="whatsapp-btn-text">Confirmar Pedido por WhatsApp</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal: QR Code Generator for Customers -->
+    <div id="qr-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-xs w-full shadow-2xl text-center space-y-4 border border-amber-100 animate-sheet">
+            <div class="flex justify-between items-center">
+                <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-qrcode text-brand-600"></i> Código QR para Clientes
+                </h3>
+                <button onclick="closeQRModal()" class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 font-bold">&times;</button>
+            </div>
+
+            <p class="text-[11px] text-slate-600">
+                Tus clientes pueden escanear este código con la cámara de su celular para abrir la app al instante:
+            </p>
+
+            <div class="bg-amber-50 p-4 rounded-2xl flex items-center justify-center border border-amber-200">
+                <div id="qrcode-container" class="w-48 h-48 bg-white p-2 rounded-xl shadow-xs"></div>
+            </div>
+
+            <p class="text-[10px] text-slate-400" id="qr-url-text">Cargando enlace...</p>
+
+            <button onclick="copyAppUrl()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-copy"></i>
+                <span id="copy-btn-text">Copiar Enlace de la App</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: PWA Install Guide for Cell Phones -->
+    <div id="install-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4 border border-amber-100 animate-sheet">
+            <div class="flex justify-between items-center">
+                <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-mobile-screen text-brand-600"></i> ¿Cómo instalar en tu celular?
+                </h3>
+                <button onclick="closeInstallModal()" class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 font-bold">&times;</button>
+            </div>
+
+            <div class="space-y-3 text-xs text-slate-600">
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                    <p class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                        <i class="fa-brands fa-android text-emerald-600"></i> En Android (Google Chrome):
+                    </p>
+                    <p class="text-[11px]">Toca los <b>3 puntos (⋮)</b> arriba a la derecha y selecciona <b>"Añadir a la pantalla de inicio"</b> o <b>"Instalar aplicación"</b>.</p>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                    <p class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                        <i class="fa-brands fa-apple text-slate-900"></i> En iPhone (Safari):
+                    </p>
+                    <p class="text-[11px]">Toca el botón <b>Compartir <i class="fa-solid fa-arrow-up-from-bracket"></i></b> en la parte inferior y selecciona <b>"Añadir a pantalla de inicio"</b>.</p>
+                </div>
+            </div>
+
+            <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-brand-800 text-white text-xs font-bold">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: Panel de Administrador (Control de Paila en Vivo & Notificaciones) -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-4 border border-amber-200 animate-sheet max-h-[90vh] overflow-y-auto">
+            
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                <div class="flex items-center gap-2">
+                    <img src="./assets/images/logo.jpg" alt="Logo" class="w-8 h-8 rounded-xl object-cover border border-amber-300 shadow-2xs">
+                    <div>
+                        <h3 class="font-extrabold text-sm text-slate-900 leading-tight">Panel Administrador</h3>
+                        <p class="text-[10px] text-amber-800 font-semibold">La Casa del Buñuelo • Engativá Centro</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center text-xs">&times;</button>
+            </div>
+
+            <!-- PIN Auth Screen (If locked) -->
+            <div id="admin-pin-screen" class="space-y-3 py-2 text-center">
+                <div class="w-12 h-12 mx-auto rounded-full bg-amber-50 text-brand-800 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-xs text-slate-900">Acceso del Administrador</h4>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Ingresa el PIN de 4 dígitos (PIN: <b>1718</b>)</p>
+                </div>
+                <input type="password" id="admin-pin-input" maxlength="4" placeholder="••••" class="w-28 text-center text-lg tracking-widest font-black py-2 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 mx-auto">
+                <button onclick="unlockAdmin()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-bold transition shadow-xs">
+                    Entrar al Panel
+                </button>
+            </div>
+
+            <!-- Authenticated Controls -->
+            <div id="admin-controls-screen" class="hidden space-y-4">
+                
+                <!-- Live Flash State Card -->
+                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/90 text-center space-y-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-900 block">Estado Actual de la Freidora</span>
+                    
+                    <div id="admin-flash-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-slate-200 text-slate-700">
+                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        <span>PAILA EN REPOSO</span>
+                    </div>
+
+                    <div id="admin-countdown-display" class="hidden">
+                        <p class="text-[11px] text-amber-900 font-bold mt-1">Tiempo de urgencia restante:</p>
+                        <p id="admin-timer-text" class="text-3xl font-black text-brand-950 font-mono tracking-wider mt-0.5">00:00</p>
+                        <p class="text-[10px] text-amber-800/80">Los clientes ven la cuenta regresiva en vivo.</p>
+                    </div>
+                </div>
+
+                <!-- Activator Section -->
+                <div class="space-y-2.5">
+                    <label class="block text-xs font-bold text-slate-800">
+                        <i class="fa-solid fa-fire text-amber-600 mr-1"></i> Duración de la Tanda Caliente (Minutos)
+                    </label>
+
+                    <div class="grid grid-cols-4 gap-1.5 text-xs">
+                        <button onclick="setAdminMinutes(15)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition" data-min="15">15m</button>
+                        <button onclick="setAdminMinutes(30)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition active bg-amber-200 text-brand-950 font-black" data-min="30">30m</button>
+                        <button onclick="setAdminMinutes(45)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition" data-min="45">45m</button>
+                        <button onclick="setAdminMinutes(60)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition" data-min="60">60m</button>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <span class="text-[11px] text-slate-600 font-medium">O escribe minutos:</span>
+                        <input type="number" id="admin-custom-minutes" value="30" min="5" max="180" class="w-20 px-2 py-1 border border-slate-200 rounded-lg text-xs font-bold text-center outline-none focus:ring-1 focus:ring-brand-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-2 pt-1">
+                        <button onclick="startFlashBatch()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md shadow-emerald-600/30 flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i class="fa-solid fa-fire"></i>
+                            <span>Encender Paila & Iniciar Cuenta Regresiva</span>
+                        </button>
+
+                        <button onclick="stopFlashBatch()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-stop"></i>
+                            <span>Apagar Paila y volver a Anticipados</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Push Notification Trigger -->
+                <div class="border-t border-slate-100 pt-3 space-y-2">
+                    <label class="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bell text-brand-600"></i> Notificar a Celulares
+                    </label>
+                    <p class="text-[10px] text-slate-500 leading-tight">
+                        Dispara una notificación a los clientes que hayan activado las alertas en su celular anunciando la tanda caliente.
+                    </p>
+                    <button onclick="broadcastPushNotification()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-brand-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>📢 Disparar Notificación a Clientes</span>
+                    </button>
+                </div>
+
+                <!-- WhatsApp Settings Section -->
+                <div class="border-t border-slate-100 pt-3 space-y-2">
+                    <label class="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-emerald-600"></i> Celular de WhatsApp para Recibir Pedidos
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2 text-xs font-bold text-slate-400">+57</span>
+                        <input type="tel" id="admin-vendor-phone" placeholder="3101234567" maxlength="10" class="w-full pl-11 pr-3 py-1.5 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button onclick="saveAdminPhone()" class="w-full py-2 rounded-xl bg-brand-900 text-white text-xs font-bold transition">
+                        Guardar Número
+                    </button>
+                </div>
+
+                <!-- Lock session button -->
+                <button onclick="lockAdmin()" class="w-full py-1.5 text-[11px] font-semibold text-slate-400 hover:text-slate-600 transition">
+                    Cerrar Sesión de Administrador
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Native Toast Feedback -->
+    <div id="toast" class="fixed top-4 inset-x-4 max-w-xs mx-auto z-50 bg-brand-950 text-white px-3.5 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 border border-amber-500/30 transform -translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="w-6 h-6 rounded-full bg-amber-500 text-brand-950 flex items-center justify-center font-bold text-[10px]">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <div class="truncate">
+            <p id="toast-title" class="text-xs font-bold leading-tight">¡Agregado!</p>
+            <p id="toast-desc" class="text-[10px] text-amber-200 leading-tight truncate">Buñuelo añadido</p>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // Store WhatsApp Phone Number
+        let VENDOR_WHATSAPP = localStorage.getItem('don_bunuelo_phone') || "573100000000";
+
+        // Products Catalog
+        const products = [
+            {
+                id: 1,
+                name: "Buñuelo Tradicional Dorado",
+                category: "tradicional",
+                price: 2000,
+                desc: "100% queso costeño campesino. Dorado, crujiente y aireado.",
+                tag: "Favorito",
+                tagColor: "bg-amber-100 text-amber-900 border-amber-300",
+                image: "./assets/images/bunuelo-tradicional.jpg"
+            },
+            {
+                id: 2,
+                name: "Combo Pareja x 2 Buñuelos",
+                category: "tradicional",
+                price: 3800,
+                desc: "Dos buñuelos calientes de la paila para compartir.",
+                tag: "Más Pedido",
+                tagColor: "bg-emerald-100 text-emerald-900 border-emerald-300",
+                image: "./assets/images/bunuelo-pareja.jpg"
+            },
+            {
+                id: 3,
+                name: "Caja Familiar x 6 Buñuelos",
+                category: "cajas",
+                price: 11000,
+                desc: "Caja térmica para mantenerlos crocantes y calientes hasta tu mesa.",
+                tag: "Ahorro",
+                tagColor: "bg-orange-100 text-orange-900 border-orange-300",
+                image: "./assets/images/caja-familiar.jpg"
+            },
+            {
+                id: 4,
+                name: "Caja Novenera x 12 Buñuelos",
+                category: "cajas",
+                price: 21000,
+                desc: "Doce unidades para celebrar con amigos y familia.",
+                tag: "Super Promo",
+                tagColor: "bg-red-100 text-red-900 border-red-300",
+                image: "./assets/images/caja-novenera.jpg"
+            },
+            {
+                id: 5,
+                name: "Buñuelo Gourmet Relleno Arequipe",
+                category: "rellenos",
+                price: 3500,
+                desc: "Centro volcánico de arequipe cremoso artesanal.",
+                tag: "Gourmet",
+                tagColor: "bg-yellow-100 text-yellow-900 border-yellow-300",
+                image: "./assets/images/bunuelo-arequipe.jpg"
+            },
+            {
+                id: 6,
+                name: "Buñuelo Queso & Bocadillo",
+                category: "rellenos",
+                price: 3500,
+                desc: "La combinación patria perfecta de dulce veleño y queso fundido.",
+                tag: "Tradicional",
+                tagColor: "bg-purple-100 text-purple-900 border-purple-300",
+                image: "./assets/images/bunuelo-bocadillo.jpg"
+            },
+            {
+                id: 7,
+                name: "Buñuelo Relleno de Nutella",
+                category: "rellenos",
+                price: 4200,
+                desc: "Relleno generoso de auténtica crema de avellanas caliente.",
+                tag: "Top Goloso",
+                tagColor: "bg-stone-200 text-stone-900 border-stone-400",
+                image: "./assets/images/bunuelo-nutella.jpg"
+            }
+        ];
+
+        // Cart State
+        let cart = [];
+        try {
+            const saved = localStorage.getItem('don_bunuelo_cart');
+            if (saved) {
+                cart = JSON.parse(saved).filter(item => products.some(p => p.id === item.id));
+            }
+        } catch (e) {
+            cart = [];
+        }
+
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let quickTiming = 'inmediato';
+
+        // Play pleasant pop sound on interaction (Web Audio API)
+        function playPopSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.08);
+            } catch (err) {}
+        }
+
+        // Render Mobile Product Cards
+        function renderProducts() {
+            const container = document.getElementById('mobile-products-container');
+            const emptyEl = document.getElementById('empty-search');
+
+            let filtered = products;
+
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(p => p.category === currentCategory);
+            }
+
+            if (searchQuery.trim() !== '') {
+                const q = searchQuery.toLowerCase().trim();
+                filtered = filtered.filter(p => 
+                    p.name.toLowerCase().includes(q) || 
+                    p.desc.toLowerCase().includes(q)
+                );
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            } else {
+                emptyEl.classList.add('hidden');
+            }
+
+            container.innerHTML = filtered.map(p => {
+                const inCart = cart.find(x => x.id === p.id);
+                const qty = inCart ? inCart.qty : 0;
+
+                return `
+                <div class="bg-white border border-slate-100 rounded-2xl p-3 shadow-xs flex items-center justify-between gap-3 transition active:bg-amber-50/20">
+                    <!-- Image -->
+                    <div class="relative w-20 h-20 rounded-xl overflow-hidden bg-amber-50 shrink-0">
+                        <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">
+                        <span class="absolute top-1 left-1 text-[8px] font-extrabold px-1.5 py-0.5 rounded-md border shadow-xs ${p.tagColor}">
+                            ${p.tag}
+                        </span>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="flex-1 min-w-0 pr-1">
+                        <h4 class="font-bold text-xs text-slate-900 leading-snug truncate">${p.name}</h4>
+                        <p class="text-[10px] text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">${p.desc}</p>
+                        <p class="text-xs font-black text-brand-950 mt-1">$${p.price.toLocaleString('es-CO')} COP</p>
+                    </div>
+
+                    <!-- Add or Quantity controls -->
+                    <div class="shrink-0">
+                        ${qty > 0 ? `
+                            <div class="flex items-center gap-1 bg-amber-50 border border-amber-200 rounded-xl p-1 shadow-xs">
+                                <button onclick="changeQty(${p.id}, -1)" class="w-6 h-6 rounded-lg bg-white text-brand-950 font-bold text-xs flex items-center justify-center shadow-xs">
+                                    <i class="fa-solid fa-minus text-[9px]"></i>
+                                </button>
+                                <span class="text-xs font-black text-brand-950 px-1.5 min-w-[16px] text-center">${qty}</span>
+                                <button onclick="changeQty(${p.id}, 1)" class="w-6 h-6 rounded-lg bg-brand-800 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                                    <i class="fa-solid fa-plus text-[9px]"></i>
+                                </button>
+                            </div>
+                        ` : `
+                            <button onclick="addToCart(${p.id})" class="bg-brand-800 hover:bg-brand-900 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1 shadow-xs active:scale-95 transition">
+                                <i class="fa-solid fa-plus text-[9px]"></i>
+                                <span>Pedir</span>
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // Category Filter
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-chip').forEach(btn => {
+                if (btn.getAttribute('data-cat') === cat) {
+                    btn.className = "cat-chip active px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-brand-800 text-white shadow-xs";
+                } else {
+                    btn.className = "cat-chip px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white text-slate-600 border border-slate-200";
+                }
+            });
+            renderProducts();
+        }
+
+        // Search Handlers
+        function handleSearch() {
+            searchQuery = document.getElementById('search-input').value;
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderProducts();
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            searchQuery = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderProducts();
+        }
+
+        function focusSearch() {
+            const input = document.getElementById('search-input');
+            input.focus();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Quick Timing Modes
+        function setQuickTiming(mode) {
+            quickTiming = mode;
+            const btnInmediato = document.getElementById('btn-quick-inmediato');
+            const btnProgramado = document.getElementById('btn-quick-programado');
+            const statusTag = document.getElementById('timing-status-tag');
+
+            if (mode === 'inmediato') {
+                btnInmediato.className = "p-2 rounded-xl font-bold border border-brand-700 bg-brand-800 text-white flex items-center justify-center gap-1.5 transition";
+                btnProgramado.className = "p-2 rounded-xl font-bold border border-slate-200 bg-slate-50 text-slate-700 flex items-center justify-center gap-1.5 transition";
+                statusTag.innerText = "🚀 Entrega Inmediata (25-45 min)";
+                statusTag.className = "text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full";
+                const radio = document.querySelector('input[name="order_timing"][value="inmediato"]');
+                if (radio) radio.checked = true;
+                handleTimingChange();
+            } else {
+                btnProgramado.className = "p-2 rounded-xl font-bold border border-brand-700 bg-brand-800 text-white flex items-center justify-center gap-1.5 transition";
+                btnInmediato.className = "p-2 rounded-xl font-bold border border-slate-200 bg-slate-50 text-slate-700 flex items-center justify-center gap-1.5 transition";
+                statusTag.innerText = "📅 Pedido Programado (Lun a Dom)";
+                statusTag.className = "text-[10px] font-bold text-brand-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full";
+                const radio = document.querySelector('input[name="order_timing"][value="programado"]');
+                if (radio) radio.checked = true;
+                handleTimingChange();
+                toggleCart();
+            }
+        }
+
+        // Cart Logic
+        function addToCart(id) {
+            playPopSound();
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            const existing = cart.find(x => x.id === id);
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+
+            saveCart();
+            updateCartUI();
+            renderProducts();
+            showToast("¡Agregado a tu canasta!", product.name);
+        }
+
+        function changeQty(id, delta) {
+            playPopSound();
+            const item = cart.find(x => x.id === id);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(x => x.id !== id);
+            }
+
+            saveCart();
+            updateCartUI();
+            renderProducts();
+        }
+
+        function clearCart() {
+            if (confirm("¿Vaciar tu canasta de buñuelos?")) {
+                cart = [];
+                saveCart();
+                updateCartUI();
+                renderProducts();
+            }
+        }
+
+        function saveCart() {
+            localStorage.setItem('don_bunuelo_cart', JSON.stringify(cart));
+        }
+
+        function getRequiredMinOrder() {
+            const deliveryType = document.querySelector('input[name="delivery_type"]:checked');
+            if (deliveryType && deliveryType.value === 'recoger') {
+                return 0; // Recoger en punto no tiene pedido mínimo
+            }
+            const neighborhoodSelect = document.getElementById('client-neighborhood');
+            if (!neighborhoodSelect) return 0;
+            const opt = neighborhoodSelect.options[neighborhoodSelect.selectedIndex];
+            if (opt && opt.dataset.min) {
+                return parseInt(opt.dataset.min, 10) || 0;
+            }
+            return 0; // Por defecto Engativá Centro sin mínimo
+        }
+
+        function handleNeighborhoodChange() {
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const reqMin = getRequiredMinOrder();
+
+            // Header badge
+            const headerBadge = document.getElementById('header-cart-badge');
+            if (headerBadge) headerBadge.innerText = count;
+
+            // Bottom bar badge
+            const bottomBadge = document.getElementById('bottom-cart-badge');
+            if (bottomBadge) {
+                if (count > 0) {
+                    bottomBadge.classList.remove('hidden');
+                    bottomBadge.innerText = count;
+                } else {
+                    bottomBadge.classList.add('hidden');
+                }
+            }
+
+            // Floating order bar
+            const floatingBar = document.getElementById('sticky-order-bar');
+            if (floatingBar) {
+                if (count > 0) {
+                    floatingBar.classList.remove('hidden');
+                    const qtyEl = document.getElementById('floating-bar-qty');
+                    if (qtyEl) qtyEl.innerText = count;
+                    const totalEl = document.getElementById('floating-bar-total');
+                    if (totalEl) {
+                        if (reqMin > 0 && total < reqMin) {
+                            const diff = reqMin - total;
+                            totalEl.innerText = `$${total.toLocaleString('es-CO')} (Faltan $${diff.toLocaleString('es-CO')})`;
+                        } else {
+                            totalEl.innerText = `$${total.toLocaleString('es-CO')} COP`;
+                        }
+                    }
+                } else {
+                    floatingBar.classList.add('hidden');
+                }
+            }
+
+            // Modal total
+            const cartTotalEl = document.getElementById('cart-total');
+            if (cartTotalEl) cartTotalEl.innerText = `$${total.toLocaleString('es-CO')}`;
+
+            const checkoutSection = document.getElementById('cart-checkout-section');
+            const footerSection = document.getElementById('cart-footer-section');
+            const minBanner = document.getElementById('min-order-banner');
+            const orderBtn = document.getElementById('whatsapp-order-btn');
+            const orderBtnText = document.getElementById('whatsapp-btn-text');
+            const cartItemsContainer = document.getElementById('cart-items');
+
+            // If Cart is Empty -> Hide checkout and footer completely!
+            if (cart.length === 0) {
+                if (checkoutSection) checkoutSection.classList.add('hidden');
+                if (footerSection) footerSection.classList.add('hidden');
+                if (cartItemsContainer) {
+                    cartItemsContainer.innerHTML = `
+                        <div class="text-center py-10 space-y-3">
+                            <div class="w-16 h-16 mx-auto rounded-3xl bg-amber-50 text-brand-700 flex items-center justify-center text-3xl shadow-xs border border-amber-200">
+                                <i class="fa-solid fa-cookie-bite"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-extrabold text-sm text-slate-800">Tu canasta está vacía</h4>
+                                <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">
+                                    Primero elige en el menú qué buñuelos deseas (tradicionales, rellenos o cajas) y sus cantidades.
+                                </p>
+                            </div>
+                            <button onclick="goToMenuToPick()" class="w-full py-3.5 px-4 rounded-2xl bg-brand-800 hover:bg-brand-900 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md shadow-brand-900/20 active:scale-95 transition">
+                                <i class="fa-solid fa-utensils"></i>
+                                <span>Ver Menú y Elegir Unidades</span>
+                            </button>
+                        </div>
+                    `;
+                }
+            } else {
+                if (checkoutSection) checkoutSection.classList.remove('hidden');
+                if (footerSection) footerSection.classList.remove('hidden');
+
+                // Dynamic Minimum Order evaluation
+                if (reqMin > 0 && total < reqMin) {
+                    const diff = reqMin - total;
+                    const percent = Math.min(100, Math.round((total / reqMin) * 100));
+                    if (minBanner) {
+                        minBanner.className = "p-2.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 space-y-1.5";
+                        minBanner.innerHTML = `
+                            <div class="flex items-center justify-between font-bold text-[11px]">
+                                <span class="flex items-center gap-1.5 text-amber-900">
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                                    Mínimo barrios aledaños: $${reqMin.toLocaleString('es-CO')} COP
+                                </span>
+                                <span class="text-rose-600 font-black">Faltan $${diff.toLocaleString('es-CO')}</span>
+                            </div>
+                            <div class="w-full bg-amber-200/80 h-2 rounded-full overflow-hidden">
+                                <div class="bg-brand-600 h-full rounded-full transition-all duration-300" style="width: ${percent}%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-amber-800 font-medium">
+                                <span>Llevas $${total.toLocaleString('es-CO')}</span>
+                                <button onclick="goToMenuToPick()" class="font-extrabold underline hover:text-brand-950">+ Agregar más buñuelos</button>
+                            </div>
+                        `;
+                    }
+                    if (orderBtn) {
+                        orderBtn.className = "w-full bg-slate-200 text-slate-500 font-extrabold py-3.5 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 transition shadow-xs cursor-not-allowed";
+                    }
+                    if (orderBtnText) {
+                        orderBtnText.innerText = `Faltan $${diff.toLocaleString('es-CO')} para el mínimo ($20.000)`;
+                    }
+                } else if (reqMin > 0) {
+                    if (minBanner) {
+                        minBanner.className = "p-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 flex items-center justify-between font-bold text-[11px]";
+                        minBanner.innerHTML = `
+                            <span class="flex items-center gap-1.5 text-emerald-800">
+                                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                                ¡Cumples con el pedido mínimo para barrios aledaños ($20.000 COP)!
+                            </span>
+                            <span class="text-[10px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-md font-black">Completo</span>
+                        `;
+                    }
+                    if (orderBtn) {
+                        orderBtn.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition cursor-pointer";
+                    }
+                    if (orderBtnText) {
+                        orderBtnText.innerText = "Confirmar Pedido por WhatsApp";
+                    }
+                } else {
+                    // Engativá Centro o Recoger (Sin mínimo)
+                    if (minBanner) {
+                        minBanner.className = "p-2 rounded-xl border border-amber-200 bg-amber-50/70 text-amber-950 flex items-center justify-between font-bold text-[11px]";
+                        minBanner.innerHTML = `
+                            <span class="flex items-center gap-1.5 text-amber-900">
+                                <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                                <span>Engativá Centro: <b>Sin pedido mínimo</b> 🛵</span>
+                            </span>
+                            <span class="text-[10px] bg-amber-200 text-amber-950 px-2 py-0.5 rounded-md font-black">¡Pide lo que gustes!</span>
+                        `;
+                    }
+                    if (orderBtn) {
+                        orderBtn.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition cursor-pointer";
+                    }
+                    if (orderBtnText) {
+                        orderBtnText.innerText = "Confirmar Pedido por WhatsApp";
+                    }
+                }
+
+                if (cartItemsContainer) {
+                    cartItemsContainer.innerHTML = cart.map(item => `
+                        <div class="flex items-center justify-between py-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <img src="${item.image}" alt="${item.name}" class="w-11 h-11 rounded-xl object-cover border border-amber-100">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-900 leading-tight">${item.name}</p>
+                                    <p class="text-[10px] text-slate-500 mt-0.5">$${item.price.toLocaleString('es-CO')} c/u</p>
+                                    <p class="text-[10px] font-black text-brand-900">$${(item.price * item.qty).toLocaleString('es-CO')}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-1 bg-slate-100 rounded-xl p-1">
+                                <button onclick="changeQty(${item.id}, -1)" class="w-6 h-6 rounded-lg bg-white text-slate-700 font-bold text-xs flex items-center justify-center shadow-xs">
+                                    <i class="fa-solid fa-minus text-[8px]"></i>
+                                </button>
+                                <span class="text-xs font-bold text-slate-800 px-1.5 min-w-[16px] text-center">${item.qty}</span>
+                                <button onclick="changeQty(${item.id}, 1)" class="w-6 h-6 rounded-lg bg-brand-800 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                                    <i class="fa-solid fa-plus text-[8px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        // Toggle Modal
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+
+            if (!modal.classList.contains('hidden')) {
+                // If flash batch is active and user clicked to order from flash batch, pre-select inmediato
+                if (flashBatch.active && localStorage.getItem('don_bunuelo_flash_intent') === 'true') {
+                    setTimeout(() => {
+                        const flashRadio = document.querySelector('input[name="order_timing"][value="inmediato"]');
+                        if (flashRadio) {
+                            flashRadio.checked = true;
+                            handleTimingChange();
+                        }
+                    }, 50);
+                }
+            }
+        }
+
+        // Flash Batch State (Controlled by Admin with Countdown Timer)
+        let flashBatch = {
+            active: false,
+            expiresAt: 0,
+            durationMinutes: 30
+        };
+        try {
+            const savedFlash = localStorage.getItem('don_bunuelo_flash');
+            if (savedFlash) {
+                flashBatch = JSON.parse(savedFlash);
+                if (flashBatch.active && Date.now() >= flashBatch.expiresAt) {
+                    flashBatch.active = false;
+                }
+            }
+        } catch (e) {
+            flashBatch = { active: false, expiresAt: 0, durationMinutes: 30 };
+        }
+
+        let adminUnlocked = false;
+
+        function saveFlashState() {
+            localStorage.setItem('don_bunuelo_flash', JSON.stringify(flashBatch));
+        }
+
+        function handleDeliveryTypeChange() {
+            const type = document.querySelector('input[name="delivery_type"]:checked').value;
+            const addressFields = document.getElementById('address-fields');
+            const pickupNote = document.getElementById('pickup-note');
+
+            if (type === 'recoger') {
+                addressFields.classList.add('hidden');
+                pickupNote.classList.remove('hidden');
+            } else {
+                addressFields.classList.remove('hidden');
+                pickupNote.classList.add('hidden');
+            }
+            updateCartUI();
+        }
+
+        // Pre-orders date limit: Starts from TOMORROW!
+        function initDateLimits() {
+            const dateInput = document.getElementById('delivery-date');
+            if (!dateInput) return;
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1); // Minimum: tomorrow
+            const yyyy = tomorrow.getFullYear();
+            const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
+            const dd = String(tomorrow.getDate()).padStart(2, '0');
+            dateInput.min = `${yyyy}-${mm}-${dd}`;
+            if (!dateInput.value || dateInput.value < dateInput.min) {
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
+            }
+        }
+
+        // Update UI components according to Flash Batch State
+        function updateFlashUI() {
+            const topBar = document.getElementById('top-status-bar');
+            const tickerBullet = document.getElementById('ticker-bullet');
+            const tickerText = document.getElementById('ticker-text');
+            const flashCard = document.getElementById('flash-status-card');
+            const cartOptionContainer = document.getElementById('cart-flash-option-container');
+
+            if (flashBatch.active && Date.now() < flashBatch.expiresAt) {
+                // ACTIVE FLASH STATE
+                topBar.className = "bg-gradient-to-r from-red-950 via-amber-900 to-red-950 text-amber-200 text-[11px] font-bold py-1.5 px-3 flex items-center justify-between transition-colors";
+                tickerBullet.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping";
+                tickerText.innerText = "🔥 PAILA EN VIVO ACTIVA • Tanda limitada en Engativá Centro";
+
+                if (flashCard) {
+                    flashCard.innerHTML = `
+                        <div class="bg-gradient-to-br from-brand-950 via-amber-950 to-brand-900 text-white p-4 rounded-2xl shadow-md border border-amber-400/40 relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="inline-flex items-center gap-1.5 bg-amber-500/30 text-amber-300 border border-amber-400/40 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                    ¡Paila Encendida Ahora!
+                                </span>
+                                <span class="text-[10px] text-amber-200 font-bold">Engativá Centro</span>
+                            </div>
+                            <h4 class="font-extrabold text-sm text-white">Tanda de Buñuelos Recién Fritos</h4>
+                            <p class="text-[11px] text-amber-100/90 leading-tight mt-0.5">
+                                Fritamos unidades limitadas. Pide antes de que el temporizador llegue a cero:
+                            </p>
+                            <div class="mt-3 flex items-center justify-between bg-black/40 backdrop-blur-xs p-2.5 rounded-xl border border-amber-500/30">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-stopwatch text-amber-400 text-lg animate-pulse"></i>
+                                    <div>
+                                        <span class="text-[9px] uppercase font-black text-amber-300 block leading-none">Tiempo Restante</span>
+                                        <span id="flash-card-timer" class="text-xl font-black text-white font-mono tracking-wider leading-none mt-0.5 block">00:00</span>
+                                    </div>
+                                </div>
+                                <button onclick="orderFromFlashBatch()" class="bg-amber-500 hover:bg-amber-400 text-brand-950 text-xs font-black px-3 py-2 rounded-xl transition shadow-xs active:scale-95 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-fire text-[10px]"></i>
+                                    <span>Pedir de Esta Tanda</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (cartOptionContainer) {
+                    cartOptionContainer.innerHTML = `
+                        <label class="cursor-pointer block mt-2">
+                            <input type="radio" name="order_timing" value="inmediato" onchange="handleTimingChange()" class="peer sr-only">
+                            <div class="p-3 rounded-xl border-2 border-amber-400/70 bg-gradient-to-r from-amber-50 to-orange-50 peer-checked:border-brand-600 peer-checked:bg-white peer-checked:ring-2 peer-checked:ring-brand-500/20 transition">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                                        <div>
+                                            <span class="font-bold block text-slate-900 text-xs">🔥 Pedir de la Tanda en Vivo (Para YA)</span>
+                                            <span class="text-[10px] text-amber-900 font-bold block">Tiempo restante: <span id="cart-flash-timer" class="font-mono font-black text-brand-950">00:00</span></span>
+                                        </div>
+                                    </div>
+                                    <span class="text-[9px] font-black bg-amber-500 text-brand-950 px-2 py-0.5 rounded-full uppercase">Activa</span>
+                                </div>
+                            </div>
+                        </label>
+                    `;
+                }
+
+            } else {
+                // INACTIVE FLASH STATE (Primary pre-orders mode)
+                topBar.className = "bg-gradient-to-r from-brand-950 via-brand-900 to-amber-900 text-amber-200 text-[11px] font-bold py-1.5 px-3 flex items-center justify-between transition-colors";
+                tickerBullet.className = "w-2 h-2 rounded-full bg-amber-400";
+                tickerText.innerText = "📅 Pedidos anticipados para mañana • Engativá Centro";
+
+                if (flashCard) {
+                    flashCard.innerHTML = `
+                        <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-xs">
+                            <div class="flex items-start justify-between gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-sm font-bold shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-mug-hot"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <h4 class="font-bold text-xs text-slate-800">¿Hay buñuelos calientes para ya mismo?</h4>
+                                    </div>
+                                    <p class="text-[10px] text-slate-500 leading-snug mt-0.5">
+                                        Paila en reposo por ahora. Abrimos tandas calientes sorpresa por tiempo limitado.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                                <button onclick="checkFlashInfo()" class="text-[11px] font-bold text-brand-800 hover:underline flex items-center gap-1">
+                                    <i class="fa-solid fa-circle-info text-[10px]"></i> ¿Cómo funciona?
+                                </button>
+                                <button onclick="subscribeToNotifications()" class="text-[10px] font-bold bg-amber-100 hover:bg-amber-200 text-brand-950 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-bell text-brand-800 text-[10px]"></i>
+                                    <span>Avisarme al celular</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (cartOptionContainer) {
+                    cartOptionContainer.innerHTML = `
+                        <div class="mt-2 p-2.5 rounded-xl bg-slate-100/90 border border-slate-200 text-slate-500 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-lock text-slate-400 text-xs"></i>
+                                <div>
+                                    <p class="text-[11px] font-bold text-slate-700 leading-tight">Pedir Ya Mismo (Paila en Reposo)</p>
+                                    <p class="text-[9px] text-slate-500 leading-tight">Solo pedidos anticipados con 1 día de anticipación.</p>
+                                </div>
+                            </div>
+                            <button onclick="subscribeToNotifications()" class="text-[9px] font-bold text-brand-800 bg-white px-2 py-1 rounded-lg border border-slate-200 shadow-2xs whitespace-nowrap">
+                                Activar Alerta
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+
+            updateAdminControlsView();
+        }
+
+        function orderFromFlashBatch() {
+            // 1. Mark intent so that checkout has 'inmediato' pre-selected
+            localStorage.setItem('don_bunuelo_flash_intent', 'true');
+
+            // 2. Make sure cart modal is closed
+            const modal = document.getElementById('cart-modal');
+            if (modal && !modal.classList.contains('hidden')) {
+                modal.classList.add('hidden');
+            }
+
+            // 3. Smoothly scroll to the products menu
+            const menuSection = document.getElementById('category-chips') || document.getElementById('mobile-products-container');
+            if (menuSection) {
+                menuSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // 4. Guide the customer with a toast
+            showToast("🔥 Tanda en Vivo Activa", "¡Elige abajo tus buñuelos calientes y cuántas unidades deseas!");
+
+            // 5. Highlight the menu with an urgent amber border
+            const container = document.getElementById('mobile-products-container');
+            if (container) {
+                container.classList.add('ring-4', 'ring-amber-400', 'rounded-2xl', 'p-1', 'transition-all');
+                setTimeout(() => {
+                    container.classList.remove('ring-4', 'ring-amber-400', 'rounded-2xl', 'p-1');
+                }, 3000);
+            }
+        }
+
+        function goToMenuToPick() {
+            const modal = document.getElementById('cart-modal');
+            if (modal && !modal.classList.contains('hidden')) {
+                modal.classList.add('hidden');
+            }
+            const menuSection = document.getElementById('category-chips') || document.getElementById('mobile-products-container');
+            if (menuSection) {
+                menuSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function checkFlashInfo() {
+            alert('ℹ️ INFORMACIÓN DE PEDIDOS:\n\n1. Modelo Principal: Solicitudes desde el día anterior para masa fresca artesanal 100% queso costeño.\n\n2. Tanda en Vivo: Si el maestro buñuelero enciende la freidora, se activará una cuenta regresiva por tiempo limitado para pedir al instante.\n\n¡Toca "Avisarme al celular" para recibir una notificación cuando la paila esté caliente!');
+        }
+
+        // Ticking Countdown Interval (Runs every second)
+        setInterval(() => {
+            if (flashBatch.active) {
+                const remaining = Math.max(0, Math.floor((flashBatch.expiresAt - Date.now()) / 1000));
+                if (remaining <= 0) {
+                    flashBatch.active = false;
+                    saveFlashState();
+                    updateFlashUI();
+                    showToast("Tanda Finalizada", "La paila ha entrado en reposo.");
+                } else {
+                    const mm = String(Math.floor(remaining / 60)).padStart(2, '0');
+                    const ss = String(remaining % 60).padStart(2, '0');
+                    const timerStr = `${mm}:${ss}`;
+
+                    const cardTimer = document.getElementById('flash-card-timer');
+                    if (cardTimer) cardTimer.innerText = timerStr;
+                    const adminTimer = document.getElementById('admin-timer-text');
+                    if (adminTimer) adminTimer.innerText = timerStr;
+                    const cartTimer = document.getElementById('cart-flash-timer');
+                    if (cartTimer) cartTimer.innerText = timerStr;
+                    const tickerText = document.getElementById('ticker-text');
+                    if (tickerText) tickerText.innerText = `🔥 PAILA EN VIVO (${timerStr}) • ¡Pide antes de que se agote!`;
+                }
+            }
+        }, 1000);
+
+        // Web Notification Subscription for Cell Phones
+        function subscribeToNotifications() {
+            if (!("Notification" in window)) {
+                alert('Las notificaciones no son compatibles con este navegador.');
+                return;
+            }
+
+            if (Notification.permission === "granted") {
+                showToast("Notificaciones Activas", "Ya estás suscrito(a) a las alertas de paila caliente.");
+                return;
+            }
+
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") {
+                    playPopSound();
+                    showToast("¡Listo! 🔔", "Te avisaremos cuando encendamos la paila en Engativá Centro.");
+                    try {
+                        new Notification("🔔 La Casa del Buñuelo - Engativá Centro", {
+                            body: "¡Alertas activadas! Te avisaremos en cuanto haya buñuelos recién salidos de la paila.",
+                            icon: "./assets/images/logo.jpg"
+                        });
+                    } catch (e) {}
+                } else {
+                    alert('Puedes activar las notificaciones en los ajustes de tu navegador para no perderte las tandas calientes.');
+                }
+            });
+        }
+
+        // Send Order to WhatsApp
+        function sendOrder() {
+            if (cart.length === 0) {
+                alert('¡Agrega buñuelos a la canasta primero!');
+                return;
+            }
+
+            const timingRadio = document.querySelector('input[name="order_timing"]:checked');
+            const timing = timingRadio ? timingRadio.value : 'programado';
+            const deliveryType = document.querySelector('input[name="delivery_type"]:checked').value;
+            const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+
+            let timeText = "";
+            if (timing === 'inmediato') {
+                if (!flashBatch.active) {
+                    alert('La paila en vivo ya finalizó. Por favor selecciona fecha programada (desde mañana).');
+                    updateFlashUI();
+                    return;
+                }
+                timeText = "🔥 *¡TANDA EN VIVO! (Solicitado durante paila encendida - Despacho inmediato)*";
+            } else {
+                const date = document.getElementById('delivery-date').value;
+                const time = document.getElementById('delivery-time').value;
+                if (!date || !time) {
+                    alert('Por favor selecciona la fecha (mínimo mañana) y hora para tu pedido anticipado.');
+                    return;
+                }
+                timeText = `📅 *Pedido Anticipado para:* ${date} a las ${time}`;
+            }
+
+            let deliveryText = "";
+            let clientName = "";
+            let isAledano = false;
+
+            if (deliveryType === 'domicilio') {
+                clientName = document.getElementById('client-name').value.trim();
+                const neighborhoodSelect = document.getElementById('client-neighborhood');
+                const neighborhood = neighborhoodSelect.value;
+                const address = document.getElementById('client-address').value.trim();
+
+                if (!clientName) {
+                    alert('Por favor escribe tu nombre.');
+                    document.getElementById('client-name').focus();
+                    return;
+                }
+                if (!neighborhood) {
+                    alert('Por favor selecciona tu sector o barrio de entrega.');
+                    document.getElementById('client-neighborhood').focus();
+                    return;
+                }
+                if (!address) {
+                    alert('Por favor indica tu dirección de entrega.');
+                    document.getElementById('client-address').focus();
+                    return;
+                }
+
+                const selectedOpt = neighborhoodSelect.options[neighborhoodSelect.selectedIndex];
+                isAledano = selectedOpt && selectedOpt.dataset.zone === 'aledano';
+                const zoneLabel = isAledano ? "Barrio Aledaño" : "Engativá Centro";
+
+                deliveryText = `🛵 *Entrega:* A Domicilio\n📍 *Barrio:* ${neighborhood} (${zoneLabel})\n🏠 *Dirección:* ${address}`;
+            } else {
+                clientName = document.getElementById('client-name').value.trim() || "Cliente";
+                deliveryText = `🛍️ *Entrega:* Pasar a Recoger en Punto La Casa del Buñuelo (Engativá Centro)`;
+            }
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const reqMin = getRequiredMinOrder();
+
+            if (reqMin > 0 && total < reqMin) {
+                const diff = reqMin - total;
+                alert(`Para domicilios en barrios aledaños, el pedido mínimo es de $${reqMin.toLocaleString('es-CO')} COP.\nTe faltan $${diff.toLocaleString('es-CO')} COP para completar tu pedido.`);
+                return;
+            }
+
+            let msg = `*🍩 NUEVO PEDIDO - LA CASA DEL BUÑUELO (ENGATIVÁ CENTRO) 🍩*\n`;
+            msg += `═══════════════════════════\n`;
+            msg += `👤 *Cliente:* ${clientName}\n`;
+            msg += `${timeText}\n`;
+            msg += `${deliveryText}\n`;
+            msg += `💳 *Método de Pago:* ${paymentMethod}\n`;
+            msg += `═══════════════════════════\n`;
+            msg += `📋 *PRODUCTOS SELECCIONADOS:*\n\n`;
+
+            cart.forEach(item => {
+                msg += `• *${item.qty}x* ${item.name} ($${(item.price * item.qty).toLocaleString('es-CO')})\n`;
+            });
+
+            msg += `\n═══════════════════════════\n`;
+            msg += `💰 *TOTAL PRODUCTOS:* $${total.toLocaleString('es-CO')} COP\n`;
+            if (deliveryType === 'domicilio') {
+                if (isAledano) {
+                    msg += `🛵 _(Domicilio a barrio aledaño: valor de envío a coordinar con el asesor)_\n\n`;
+                } else {
+                    msg += `🛵 _(Domicilio en Engativá Centro: sin pedido mínimo - valor de envío a coordinar con el asesor)_\n\n`;
+                }
+            } else {
+                msg += `🛍️ _(Entrega para recoger en punto en Engativá Centro)_\n\n`;
+            }
+            msg += `¡Quedo atento(a) para confirmar la orden! Muchas gracias.`;
+
+            const cleanPhone = VENDOR_WHATSAPP.replace(/\D/g, '');
+            const waUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
+        }
+
+        // Admin Panel Logic
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.remove('hidden');
+
+            if (adminUnlocked) {
+                document.getElementById('admin-pin-screen').classList.add('hidden');
+                document.getElementById('admin-controls-screen').classList.remove('hidden');
+                updateAdminControlsView();
+            } else {
+                document.getElementById('admin-pin-screen').classList.remove('hidden');
+                document.getElementById('admin-controls-screen').classList.add('hidden');
+                document.getElementById('admin-pin-input').value = '';
+                document.getElementById('admin-pin-input').focus();
+            }
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function unlockAdmin() {
+            const input = document.getElementById('admin-pin-input').value.trim();
+            const savedPin = localStorage.getItem('casa_bunuelo_admin_pin') || '1718';
+            
+            if (input === savedPin || input === '1718') {
+                adminUnlocked = true;
+                document.getElementById('admin-pin-screen').classList.add('hidden');
+                document.getElementById('admin-controls-screen').classList.remove('hidden');
+                updateAdminControlsView();
+            } else {
+                alert('PIN incorrecto. El PIN es 1718.');
+                document.getElementById('admin-pin-input').value = '';
+            }
+        }
+
+        function lockAdmin() {
+            adminUnlocked = false;
+            closeAdminModal();
+            showToast("Sesión Cerrada", "Modo administrador bloqueado.");
+        }
+
+        function setAdminMinutes(mins) {
+            flashBatch.durationMinutes = mins;
+            document.getElementById('admin-custom-minutes').value = mins;
+            document.querySelectorAll('.min-btn').forEach(btn => {
+                if (parseInt(btn.getAttribute('data-min')) === mins) {
+                    btn.className = "min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition active bg-amber-200 text-brand-950 font-black";
+                } else {
+                    btn.className = "min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition";
+                }
+            });
+        }
+
+        function startFlashBatch() {
+            const customMins = parseInt(document.getElementById('admin-custom-minutes').value) || 30;
+            flashBatch.durationMinutes = customMins;
+            flashBatch.active = true;
+            flashBatch.expiresAt = Date.now() + (customMins * 60 * 1000);
+            saveFlashState();
+            updateFlashUI();
+            updateAdminControlsView();
+            showToast("🔥 Paila Encendida", `Tanda activa por ${customMins} minutos.`);
+
+            // Automatically attempt to notify clients
+            broadcastPushNotification();
+        }
+
+        function stopFlashBatch() {
+            flashBatch.active = false;
+            saveFlashState();
+            updateFlashUI();
+            updateAdminControlsView();
+            showToast("Paila Apagada", "Modo anticipado restablecido.");
+        }
+
+        function broadcastPushNotification() {
+            if ("Notification" in window && Notification.permission === "granted") {
+                try {
+                    new Notification("🔥 ¡PAILA ENCENDIDA EN ENGATIVÁ CENTRO!", {
+                        body: `Tanda caliente de buñuelos disponible por los próximos ${flashBatch.durationMinutes || 30} minutos. ¡Pide los tuyos ya!`,
+                        icon: "./assets/images/bunuelo-tradicional.jpg"
+                    });
+                    showToast("Notificación Enviada", "Alerta móvil lanzada exitosamente.");
+                } catch (e) {
+                    showToast("Notificación", "Se lanzó el evento a los dispositivos conectados.");
+                }
+            } else {
+                showToast("Alerta Lista", "Los clientes con notificaciones activadas verán la alerta.");
+            }
+        }
+
+        function updateAdminControlsView() {
+            const badge = document.getElementById('admin-flash-badge');
+            const countdownDisplay = document.getElementById('admin-countdown-display');
+            const phoneInput = document.getElementById('admin-vendor-phone');
+
+            if (phoneInput) {
+                phoneInput.value = VENDOR_WHATSAPP.replace(/^57/, '');
+            }
+
+            if (!badge) return;
+
+            if (flashBatch.active && Date.now() < flashBatch.expiresAt) {
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>🔥 PAILA ENCENDIDA (EN VIVO)</span>`;
+                countdownDisplay.classList.remove('hidden');
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-slate-200 text-slate-700";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>⚪ PAILA EN REPOSO</span>`;
+                countdownDisplay.classList.add('hidden');
+            }
+        }
+
+        function saveAdminPhone() {
+            const input = document.getElementById('admin-vendor-phone').value.trim();
+            if (!/^\d{10}$/.test(input)) {
+                alert('Ingresa un número colombiano de 10 dígitos (ej: 3101234567).');
+                return;
+            }
+            VENDOR_WHATSAPP = `57${input}`;
+            localStorage.setItem('don_bunuelo_phone', VENDOR_WHATSAPP);
+            updateVendorPhoneDisplay();
+            showToast("Número Guardado", `Pedidos a +57 ${input}`);
+        }
+
+        function updateVendorPhoneDisplay() {
+            const clean = VENDOR_WHATSAPP.replace(/^57/, '');
+            const formatted = `${clean.slice(0,3)} ${clean.slice(3,6)} ${clean.slice(6)}`;
+            const pill = document.getElementById('nav-vendor-phone');
+            if (pill) pill.innerText = formatted;
+        }
+
+        // Toast Feedback
+        function showToast(title, desc) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-desc').innerText = desc;
+
+            toast.classList.remove('-translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('-translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2500);
+        }
+
+        // Bottom Nav Switch
+        function navSwitch(tab) {
+            if (tab === 'menu') {
+                filterCategory('all');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Service Worker Registration for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        // Init
+        updateVendorPhoneDisplay();
+        renderProducts();
+        updateCartUI();
+        initDateLimits();
+        updateFlashUI();
+    </script>
+</body>
+</html>

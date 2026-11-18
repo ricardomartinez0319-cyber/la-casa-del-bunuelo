@@ -1,0 +1,17 @@
+{
+  "name": "La Casa del Buñuelo - Engativá Centro",
+  "short_name": "Casa Buñuelo",
+  "description": "La Casa del Buñuelo - Hogar y Tradición. Un Sabor, Mil Recuerdos. Pedidos a domicilio en Engativá Centro y barrios aledaños.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FDFBF7",
+  "theme_color": "#78350F",
+  "icons": [
+    {
+      "src": "./assets/images/logo.jpg",
+      "sizes": "192x192 512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
