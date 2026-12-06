@@ -1,8 +1,10 @@
-const CACHE_NAME = 'casa-del-bunuelo-v1';
+const CACHE_NAME = 'casa-del-bunuelo-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './assets/images/icon-192.png',
+  './assets/images/icon-512.png',
   './assets/images/logo.jpg',
   './assets/images/bunuelo-tradicional.jpg',
   './assets/images/bunuelo-pareja.jpg',

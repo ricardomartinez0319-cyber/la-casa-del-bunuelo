@@ -136,8 +136,8 @@
                 <button onclick="openQRModal()" title="Generar código QR para clientes" class="w-8 h-8 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 flex items-center justify-center text-xs transition border border-amber-200/80">
                     <i class="fa-solid fa-qrcode"></i>
                 </button>
-                <button onclick="openInstallModal()" title="Instalar en celular" class="w-8 h-8 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 flex items-center justify-center text-xs transition border border-amber-200/80">
-                    <i class="fa-solid fa-mobile-screen-button"></i>
+                <button onclick="openInstallModal()" title="Cómo descargar e instalar la App" class="w-8 h-8 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 flex items-center justify-center text-xs transition border border-amber-200/80">
+                    <i class="fa-solid fa-download"></i>
                 </button>
                 <button onclick="toggleCart()" class="relative w-8 h-8 rounded-xl bg-brand-950 text-white flex items-center justify-center text-xs shadow-sm transition active:scale-95">
                     <i class="fa-solid fa-basket-shopping text-brand-400"></i>
@@ -182,15 +182,15 @@
         <div id="pwa-install-banner" class="mb-4 bg-gradient-to-r from-amber-500 to-amber-600 text-brand-950 p-3 rounded-2xl shadow-md flex items-center justify-between gap-3 border border-amber-300">
             <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-xl bg-white text-brand-800 flex items-center justify-center text-base font-bold shadow-sm">
-                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <i class="fa-solid fa-download"></i>
                 </div>
                 <div>
-                    <h4 class="font-extrabold text-xs leading-tight">Instala la App en tu Celular</h4>
-                    <p class="text-[10px] text-amber-950/80 leading-tight">Pide en 1 toque sin descargar nada</p>
+                    <h4 class="font-extrabold text-xs leading-tight">Descarga la App en tu Celular</h4>
+                    <p class="text-[10px] text-amber-950/80 leading-tight">Guárdala en tu pantalla de inicio (Android, iPhone o PC)</p>
                 </div>
             </div>
-            <button onclick="openInstallModal()" class="bg-brand-950 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl whitespace-nowrap shadow-xs active:scale-95">
-                Instalar
+            <button id="banner-install-btn" onclick="openInstallModal()" class="bg-brand-950 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl whitespace-nowrap shadow-xs active:scale-95">
+                Cómo descargar
             </button>
         </div>
 
@@ -562,43 +562,130 @@
         </div>
     </div>
 
-    <!-- Modal: PWA Install Guide for Cell Phones -->
-    <div id="install-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4 border border-amber-100 animate-sheet">
-            <div class="flex justify-between items-center">
-                <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
-                    <i class="fa-solid fa-mobile-screen text-brand-600"></i> ¿Cómo instalar en tu celular?
-                </h3>
-                <button onclick="closeInstallModal()" class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 font-bold">&times;</button>
+    <!-- Modal: PWA Install Guide for Cell Phones & PC -->
+    <div id="install-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3.5 border border-amber-100 animate-sheet max-h-[92vh] overflow-y-auto">
+            
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-amber-500 text-brand-950 flex items-center justify-center text-sm font-black shadow-xs">
+                        <i class="fa-solid fa-download"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-sm text-slate-900 leading-tight">Cómo Descargar la App</h3>
+                        <p class="text-[10px] text-amber-800 font-semibold">App Web (sin Play Store ni App Store)</p>
+                    </div>
+                </div>
+                <button onclick="closeInstallModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center text-xs hover:bg-slate-200 transition">&times;</button>
             </div>
 
-            <div class="space-y-3 text-xs text-slate-600">
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                    <p class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
-                        <i class="fa-brands fa-android text-emerald-600"></i> En Android (Google Chrome):
-                    </p>
-                    <p class="text-[11px]">Toca los <b>3 puntos (⋮)</b> arriba a la derecha y selecciona <b>"Añadir a la pantalla de inicio"</b> o <b>"Instalar aplicación"</b>.</p>
-                </div>
+            <!-- Dynamic environment notice (e.g., WhatsApp in-app browser or already installed) -->
+            <div id="install-env-notice" class="hidden p-2.5 rounded-xl text-[11px] font-semibold leading-snug"></div>
 
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                    <p class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
-                        <i class="fa-brands fa-apple text-slate-900"></i> En iPhone (Safari):
-                    </p>
-                    <p class="text-[11px]">Toca el botón <b>Compartir <i class="fa-solid fa-arrow-up-from-bracket"></i></b> en la parte inferior y selecciona <b>"Añadir a pantalla de inicio"</b>.</p>
+            <!-- Direct native install button (shown when browser fires beforeinstallprompt) -->
+            <button id="native-install-btn" onclick="triggerNativeInstall()" class="hidden w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-md shadow-emerald-600/30 active:scale-95 transition">
+                <i class="fa-solid fa-download"></i>
+                <span>📲 Instalar App Ahora (1 Toque)</span>
+            </button>
+
+            <p class="text-[11px] text-slate-600 leading-snug">
+                Esta aplicación se instala directo desde tu navegador para aparecer como un ícono en tu celular o computador:
+            </p>
+
+            <!-- Tabs Android / iPhone / PC -->
+            <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-2xl gap-1">
+                <button onclick="switchInstallTab('android')" id="tab-btn-android" class="py-1.5 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 bg-white text-emerald-800 shadow-xs">
+                    <i class="fa-brands fa-android text-emerald-600"></i>
+                    <span>Android</span>
+                </button>
+                <button onclick="switchInstallTab('ios')" id="tab-btn-ios" class="py-1.5 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
+                    <i class="fa-brands fa-apple text-slate-900"></i>
+                    <span>iPhone</span>
+                </button>
+                <button onclick="switchInstallTab('pc')" id="tab-btn-pc" class="py-1.5 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-laptop text-brand-800"></i>
+                    <span>PC</span>
+                </button>
+            </div>
+
+            <!-- Content: Android -->
+            <div id="install-guide-android" class="space-y-2.5 text-xs">
+                <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-[11px] font-semibold text-slate-800 leading-snug">Si abriste el enlace desde <b>WhatsApp</b>, toca los 3 puntos (⋮) arriba y elige <b>"Abrir en Chrome"</b> primero.</p>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-[11px] font-semibold text-slate-800 leading-snug">Ya en <b>Google Chrome</b>, toca los <b>3 puntos (⋮)</b> arriba a la derecha.</p>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-[11px] font-semibold text-slate-800 leading-snug">Elige <b>"Instalar aplicación"</b> o <b>"Añadir a pantalla de inicio"</b>.</p>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <p class="text-[11px] font-semibold text-slate-800 leading-snug">Confirma tocando <b>"Instalar"</b> y verás el ícono en tu celular.</p>
+                    </div>
                 </div>
             </div>
 
-            <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-brand-800 text-white text-xs font-bold">
-                Entendido
+            <!-- Content: iPhone -->
+            <div id="install-guide-ios" class="hidden space-y-2.5 text-xs">
+                <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-slate-900 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-[11px] font-semibold text-slate-800 leading-snug">Abre este enlace en <b>Safari</b> (no funciona desde el navegador interno de WhatsApp).</p>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-slate-900 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-[11px] font-semibold text-slate-800 leading-snug">Toca el botón <b>Compartir <i class="fa-solid fa-arrow-up-from-bracket text-brand-800"></i></b> en la barra inferior de Safari.</p>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-slate-900 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-[11px] font-semibold text-slate-800 leading-snug">Desliza hacia abajo y toca <b>"Agregar al inicio" <i class="fa-solid fa-square-plus text-slate-700"></i></b>.</p>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-slate-900 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <p class="text-[11px] font-semibold text-slate-800 leading-snug">Toca <b>"Agregar"</b> arriba a la derecha ¡y listo!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content: PC -->
+            <div id="install-guide-pc" class="hidden space-y-2.5 text-xs">
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-brand-800 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p class="text-[11px] font-semibold text-slate-800 leading-snug">Abre la página en <b>Google Chrome</b> o <b>Microsoft Edge</b> en tu computador.</p>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-brand-800 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p class="text-[11px] font-semibold text-slate-800 leading-snug">Mira el extremo derecho de la barra de dirección: verás el ícono <b>Instalar app <i class="fa-solid fa-desktop text-brand-700"></i></b> (o menú ⋮ → Guardar y compartir → Instalar).</p>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-brand-800 text-white font-black text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p class="text-[11px] font-semibold text-slate-800 leading-snug">Haz clic en <b>"Instalar"</b> y se creará un acceso directo en tu escritorio.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="copyAppUrl()" class="w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-brand-950 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-copy"></i>
+                <span>Copiar enlace para abrir en Chrome / Safari</span>
+            </button>
+
+            <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-bold transition shadow-xs">
+                ¡Entendido, gracias!
             </button>
         </div>
     </div>
 
-    <!-- Modal: Panel de Administrador (Control de Paila en Vivo & Notificaciones) -->
-    <div id="admin-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-4 border border-amber-200 animate-sheet max-h-[90vh] overflow-y-auto">
+    <!-- Modal: Panel de Administrador (Control de Paila en Vivo & Menú / Precios) -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-md w-full shadow-2xl space-y-4 border border-amber-200 animate-sheet max-h-[92vh] flex flex-col justify-between">
             
-            <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2.5 shrink-0">
                 <div class="flex items-center gap-2">
                     <img src="./assets/images/logo.jpg" alt="Logo" class="w-8 h-8 rounded-xl object-cover border border-amber-300 shadow-2xs">
                     <div>
@@ -609,103 +696,423 @@
                 <button onclick="closeAdminModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center text-xs">&times;</button>
             </div>
 
-            <!-- PIN Auth Screen (If locked) -->
-            <div id="admin-pin-screen" class="space-y-3 py-2 text-center">
-                <div class="w-12 h-12 mx-auto rounded-full bg-amber-50 text-brand-800 flex items-center justify-center text-xl">
-                    <i class="fa-solid fa-lock"></i>
-                </div>
-                <div>
-                    <h4 class="font-bold text-xs text-slate-900">Acceso del Administrador</h4>
-                    <p class="text-[10px] text-slate-500 mt-0.5">Ingresa el PIN de 4 dígitos (PIN: <b>1718</b>)</p>
-                </div>
-                <input type="password" id="admin-pin-input" maxlength="4" placeholder="••••" class="w-28 text-center text-lg tracking-widest font-black py-2 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 mx-auto">
-                <button onclick="unlockAdmin()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-bold transition shadow-xs">
-                    Entrar al Panel
-                </button>
-            </div>
+            <!-- Scrollable Modal Body -->
+            <div class="flex-1 overflow-y-auto space-y-4 pr-0.5">
 
-            <!-- Authenticated Controls -->
-            <div id="admin-controls-screen" class="hidden space-y-4">
-                
-                <!-- Live Flash State Card -->
-                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/90 text-center space-y-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-900 block">Estado Actual de la Freidora</span>
-                    
-                    <div id="admin-flash-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-slate-200 text-slate-700">
-                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                        <span>PAILA EN REPOSO</span>
+                <!-- PIN Auth Screen (If locked) -->
+                <div id="admin-pin-screen" class="space-y-3 py-4 text-center">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-amber-50 text-brand-800 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-lock"></i>
                     </div>
-
-                    <div id="admin-countdown-display" class="hidden">
-                        <p class="text-[11px] text-amber-900 font-bold mt-1">Tiempo de urgencia restante:</p>
-                        <p id="admin-timer-text" class="text-3xl font-black text-brand-950 font-mono tracking-wider mt-0.5">00:00</p>
-                        <p class="text-[10px] text-amber-800/80">Los clientes ven la cuenta regresiva en vivo.</p>
+                    <div>
+                        <h4 class="font-bold text-xs text-slate-900">Acceso del Administrador</h4>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Ingresa el PIN de 4 dígitos (PIN: <b>1718</b>)</p>
                     </div>
-                </div>
-
-                <!-- Activator Section -->
-                <div class="space-y-2.5">
-                    <label class="block text-xs font-bold text-slate-800">
-                        <i class="fa-solid fa-fire text-amber-600 mr-1"></i> Duración de la Tanda Caliente (Minutos)
-                    </label>
-
-                    <div class="grid grid-cols-4 gap-1.5 text-xs">
-                        <button onclick="setAdminMinutes(15)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition" data-min="15">15m</button>
-                        <button onclick="setAdminMinutes(30)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition active bg-amber-200 text-brand-950 font-black" data-min="30">30m</button>
-                        <button onclick="setAdminMinutes(45)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition" data-min="45">45m</button>
-                        <button onclick="setAdminMinutes(60)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition" data-min="60">60m</button>
-                    </div>
-
-                    <div class="flex items-center gap-2 pt-1">
-                        <span class="text-[11px] text-slate-600 font-medium">O escribe minutos:</span>
-                        <input type="number" id="admin-custom-minutes" value="30" min="5" max="180" class="w-20 px-2 py-1 border border-slate-200 rounded-lg text-xs font-bold text-center outline-none focus:ring-1 focus:ring-brand-500">
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-2 pt-1">
-                        <button onclick="startFlashBatch()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md shadow-emerald-600/30 flex items-center justify-center gap-2 active:scale-95 transition">
-                            <i class="fa-solid fa-fire"></i>
-                            <span>Encender Paila & Iniciar Cuenta Regresiva</span>
-                        </button>
-
-                        <button onclick="stopFlashBatch()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center justify-center gap-2 transition">
-                            <i class="fa-solid fa-stop"></i>
-                            <span>Apagar Paila y volver a Anticipados</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Push Notification Trigger -->
-                <div class="border-t border-slate-100 pt-3 space-y-2">
-                    <label class="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                        <i class="fa-solid fa-bell text-brand-600"></i> Notificar a Celulares
-                    </label>
-                    <p class="text-[10px] text-slate-500 leading-tight">
-                        Dispara una notificación a los clientes que hayan activado las alertas en su celular anunciando la tanda caliente.
+                    <input type="password" inputmode="numeric" id="admin-pin-input" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter') unlockAdmin()" class="w-28 text-center text-lg tracking-widest font-black py-2 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 mx-auto">
+                    <button onclick="unlockAdmin()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-bold transition shadow-xs">
+                        Entrar al Panel
+                    </button>
+                    <p class="text-[10px] text-slate-400 leading-tight">
+                        Tu sesión quedará guardada en este dispositivo hasta que cierres sesión.
                     </p>
-                    <button onclick="broadcastPushNotification()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-brand-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition">
-                        <i class="fa-solid fa-paper-plane"></i>
-                        <span>📢 Disparar Notificación a Clientes</span>
-                    </button>
                 </div>
 
-                <!-- WhatsApp Settings Section -->
-                <div class="border-t border-slate-100 pt-3 space-y-2">
-                    <label class="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                        <i class="fa-brands fa-whatsapp text-emerald-600"></i> Celular de WhatsApp para Recibir Pedidos
-                    </label>
-                    <div class="relative">
-                        <span class="absolute left-3 top-2 text-xs font-bold text-slate-400">+57</span>
-                        <input type="tel" id="admin-vendor-phone" placeholder="3101234567" maxlength="10" class="w-full pl-11 pr-3 py-1.5 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-brand-500">
+                <!-- Authenticated Controls -->
+                <div id="admin-controls-screen" class="hidden space-y-3">
+                    
+                    <!-- Segmented Tabs: Menú, Paila, Gastos, Clientes -->
+                    <div class="grid grid-cols-4 bg-slate-100 p-1 rounded-2xl gap-1">
+                        <button onclick="switchAdminTab('products')" id="admin-tab-btn-products" class="py-1.5 px-1 rounded-xl text-[11px] font-extrabold transition flex flex-col sm:flex-row items-center justify-center gap-1 bg-white text-brand-950 shadow-xs">
+                            <i class="fa-solid fa-tags text-amber-600"></i>
+                            <span>Menú</span>
+                        </button>
+                        <button onclick="switchAdminTab('flash')" id="admin-tab-btn-flash" class="py-1.5 px-1 rounded-xl text-[11px] font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-fire text-amber-600"></i>
+                            <span>Paila</span>
+                        </button>
+                        <button onclick="switchAdminTab('expenses')" id="admin-tab-btn-expenses" class="py-1.5 px-1 rounded-xl text-[11px] font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-receipt text-amber-600"></i>
+                            <span>Gastos</span>
+                        </button>
+                        <button onclick="switchAdminTab('clients')" id="admin-tab-btn-clients" class="py-1.5 px-1 rounded-xl text-[11px] font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-users text-amber-600"></i>
+                            <span>Clientes</span>
+                        </button>
                     </div>
-                    <button onclick="saveAdminPhone()" class="w-full py-2 rounded-xl bg-brand-900 text-white text-xs font-bold transition">
-                        Guardar Número
-                    </button>
+
+                    <!-- TAB 1: PRODUCT MANAGEMENT VIEW -->
+                    <div id="admin-view-products" class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-extrabold text-xs text-slate-900">Gestión de Buñuelos</h4>
+                                <p class="text-[10px] text-slate-500">Cambia precios, fotos y descataloga productos.</p>
+                            </div>
+                            <button onclick="toggleNewProductBox()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs transition active:scale-95">
+                                <i class="fa-solid fa-plus text-[9px]"></i>
+                                <span>Nuevo</span>
+                            </button>
+                        </div>
+
+                        <!-- Add New Product Form (Collapsible) -->
+                        <div id="admin-new-product-box" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-emerald-950">✨ Crear Nuevo Producto</span>
+                                <button onclick="toggleNewProductBox()" class="text-xs text-slate-400 hover:text-slate-600">&times;</button>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Nombre del Producto *</label>
+                                <input type="text" id="new-prod-name" placeholder="Ej: Buñuelo con Relleno de Manjar Blanco" class="w-full text-xs font-semibold border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Precio (COP) *</label>
+                                    <input type="number" id="new-prod-price" placeholder="Ej: 3500" step="100" class="w-full text-xs font-bold border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Categoría *</label>
+                                    <select id="new-prod-cat" class="w-full text-xs font-semibold border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <option value="tradicional">🧀 Tradicionales</option>
+                                        <option value="cajas">📦 Cajas & Promos</option>
+                                        <option value="rellenos">🍫 Rellenos Gourmet</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Descripción breve</label>
+                                <input type="text" id="new-prod-desc" placeholder="Ej: Crujiente por fuera con centro cremoso caliente." class="w-full text-xs border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-1">Foto del Producto (Desde tu celular o PC)</label>
+                                <div class="flex items-center gap-2">
+                                    <label class="cursor-pointer bg-white border border-slate-200 hover:border-emerald-500 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 flex items-center gap-1.5 shadow-2xs">
+                                        <i class="fa-solid fa-camera text-emerald-600"></i>
+                                        <span>Seleccionar Foto</span>
+                                        <input type="file" id="new-prod-file" accept="image/*" class="sr-only" onchange="previewNewProductImage(this)">
+                                    </label>
+                                    <div id="new-prod-preview-container" class="hidden flex items-center gap-2">
+                                        <img id="new-prod-preview-img" class="w-9 h-9 rounded-xl object-cover border border-emerald-300">
+                                        <span class="text-[10px] text-emerald-700 font-bold">¡Foto cargada!</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="addNewProduct()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition active:scale-95">
+                                Publicar en el Menú
+                            </button>
+                        </div>
+
+                        <!-- Product List in Admin -->
+                        <div id="admin-products-list" class="space-y-2.5">
+                            <!-- Populated dynamically by renderAdminProductsList() -->
+                        </div>
+
+                        <!-- Reset to Factory Defaults -->
+                        <div class="pt-2 text-center">
+                            <button onclick="resetDefaultProducts()" class="text-[10px] text-slate-400 hover:text-rose-600 font-bold underline">
+                                Restaurar menú a productos originales de fábrica
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: FLASH BATCH & ALERTS VIEW -->
+                    <div id="admin-view-flash" class="hidden space-y-4">
+                        <!-- Live Flash State Card -->
+                        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/90 text-center space-y-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-900 block">Estado Actual de la Freidora</span>
+                            
+                            <div id="admin-flash-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-slate-200 text-slate-700">
+                                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                <span>PAILA EN REPOSO</span>
+                            </div>
+
+                            <div id="admin-countdown-display" class="hidden">
+                                <p class="text-[11px] text-amber-900 font-bold mt-1">Tiempo de urgencia restante:</p>
+                                <p id="admin-timer-text" class="text-3xl font-black text-brand-950 font-mono tracking-wider mt-0.5">00:00</p>
+                                <p class="text-[10px] text-amber-800/80">Los clientes ven la cuenta regresiva en vivo.</p>
+                            </div>
+                        </div>
+
+                        <!-- Activator Section -->
+                        <div class="space-y-2.5">
+                            <label class="block text-xs font-bold text-slate-800">
+                                <i class="fa-solid fa-fire text-amber-600 mr-1"></i> Duración de la Tanda Caliente (Minutos)
+                            </label>
+
+                            <div class="grid grid-cols-4 gap-1.5 text-xs">
+                                <button onclick="setAdminMinutes(15)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition" data-min="15">15m</button>
+                                <button onclick="setAdminMinutes(30)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition active bg-amber-200 text-brand-950 font-black" data-min="30">30m</button>
+                                <button onclick="setAdminMinutes(45)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition" data-min="45">45m</button>
+                                <button onclick="setAdminMinutes(60)" class="min-btn py-1.5 rounded-xl border border-slate-200 font-bold hover:bg-amber-100 transition" data-min="60">60m</button>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                <span class="text-[11px] text-slate-600 font-medium">O escribe minutos:</span>
+                                <input type="number" id="admin-custom-minutes" value="30" min="5" max="180" class="w-20 px-2 py-1 border border-slate-200 rounded-lg text-xs font-bold text-center outline-none focus:ring-1 focus:ring-brand-500">
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-2 pt-1">
+                                <button onclick="startFlashBatch()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md shadow-emerald-600/30 flex items-center justify-center gap-2 active:scale-95 transition">
+                                    <i class="fa-solid fa-fire"></i>
+                                    <span>Encender Paila & Iniciar Cuenta Regresiva</span>
+                                </button>
+
+                                <button onclick="stopFlashBatch()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 flex items-center justify-center gap-2 transition">
+                                    <i class="fa-solid fa-stop"></i>
+                                    <span>Apagar Paila y volver a Anticipados</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Push Notification & WhatsApp Live Share -->
+                        <div class="border-t border-slate-100 pt-3 space-y-2">
+                            <label class="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bell text-brand-600"></i> Avisar a tus Clientes
+                            </label>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[10px] text-amber-950 leading-snug space-y-1">
+                                <p><b>Nota importante:</b> Al ser una página web estática (sin servidor en la nube), encender la paila aquí no envía alertas automáticas a otros celulares.</p>
+                                <p>Usa el botón verde de abajo para enviar el <b>enlace en vivo por WhatsApp / Estados</b>: cuando tus clientes lo abran, verán la cuenta regresiva activa al instante.</p>
+                            </div>
+                            <button onclick="shareFlashBatchWhatsApp()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition active:scale-95">
+                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                                <span>📲 Enviar Aviso con Contador por WhatsApp</span>
+                            </button>
+                            <button onclick="broadcastPushNotification()" class="w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-brand-950 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-bell"></i>
+                                <span>Probar Notificación en Este Dispositivo</span>
+                            </button>
+                        </div>
+
+                        <!-- WhatsApp Settings Section -->
+                        <div class="border-t border-slate-100 pt-3 space-y-2">
+                            <label class="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-brands fa-whatsapp text-emerald-600"></i> Celular de WhatsApp para Recibir Pedidos
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2 text-xs font-bold text-slate-400">+57</span>
+                                <input type="tel" id="admin-vendor-phone" placeholder="3101234567" maxlength="10" class="w-full pl-11 pr-3 py-1.5 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                            <button onclick="saveAdminPhone()" class="w-full py-2 rounded-xl bg-brand-900 text-white text-xs font-bold transition">
+                                Guardar Número
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: CONTABILIDAD / GASTOS POR FACTURA -->
+                    <div id="admin-view-expenses" class="hidden space-y-3">
+                        <!-- Resumen Contable -->
+                        <div class="grid grid-cols-3 gap-1.5 text-center">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                                <span class="text-[9px] font-bold text-emerald-800 block uppercase">Cobrado</span>
+                                <span id="acc-total-income" class="text-xs font-black text-emerald-950 block mt-0.5">$0</span>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-2">
+                                <span class="text-[9px] font-bold text-rose-800 block uppercase">Gastos</span>
+                                <span id="acc-total-expenses" class="text-xs font-black text-rose-950 block mt-0.5">$0</span>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+                                <span class="text-[9px] font-bold text-amber-900 block uppercase">Balance</span>
+                                <span id="acc-net-balance" class="text-xs font-black text-brand-950 block mt-0.5">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-extrabold text-xs text-slate-900">Compras y Gastos por Factura</h4>
+                                <p class="text-[10px] text-slate-500">Registra tus facturas de insumos y gastos del negocio.</p>
+                            </div>
+                            <button onclick="toggleExpenseForm()" class="bg-brand-800 hover:bg-brand-900 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs transition active:scale-95">
+                                <i class="fa-solid fa-plus text-[9px]"></i>
+                                <span>Factura</span>
+                            </button>
+                        </div>
+
+                        <!-- Form: Registrar Factura -->
+                        <div id="admin-new-expense-box" class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-brand-950">🧾 Registrar Compra / Factura</span>
+                                <button onclick="toggleExpenseForm()" class="text-xs text-slate-400 hover:text-slate-600">&times;</button>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Fecha *</label>
+                                    <input type="date" id="expense-date" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">N° de Factura / Recibo</label>
+                                    <input type="text" id="expense-invoice" placeholder="Ej: FAC-001" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Proveedor / Tienda</label>
+                                    <input type="text" id="expense-supplier" placeholder="Ej: Quesera La Costa" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Categoría *</label>
+                                    <select id="expense-category" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                        <option value="Insumos">🧀 Insumos / Masa</option>
+                                        <option value="Rellenos">🍫 Rellenos / Dulces</option>
+                                        <option value="Empaques">📦 Empaques / Bolsas</option>
+                                        <option value="Servicios">🔥 Gas / Servicios</option>
+                                        <option value="Domicilios">🛵 Domicilios</option>
+                                        <option value="Otros">🧾 Otros Gastos</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Descripción de lo comprado *</label>
+                                <input type="text" id="expense-desc" placeholder="Ej: 5 kg queso costeño, harina y aceite" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Valor Total de la Factura (COP) *</label>
+                                <input type="number" id="expense-amount" placeholder="Ej: 85000" min="1" step="100" class="w-full text-xs font-black bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <button onclick="addExpense()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-black shadow-xs transition active:scale-95">
+                                Guardar Factura de Gasto
+                            </button>
+                        </div>
+
+                        <!-- Filter & Export -->
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="expense-search" oninput="renderExpensesList()" placeholder="Buscar factura, proveedor..." class="flex-1 bg-slate-100 text-xs px-3 py-1.5 rounded-xl outline-none focus:bg-white focus:ring-1 focus:ring-brand-500 border border-transparent focus:border-amber-300">
+                            <select id="expense-month-filter" onchange="renderExpensesList()" class="bg-slate-100 text-[11px] font-bold px-2 py-1.5 rounded-xl outline-none">
+                                <option value="all">Todos</option>
+                                <option value="current">Este mes</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button onclick="copyAccountingSummary()" class="py-1.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold flex items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-copy"></i> Copiar Resumen
+                            </button>
+                            <button onclick="exportAccountingCSV()" class="py-1.5 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold flex items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-file-csv"></i> Descargar Excel (CSV)
+                            </button>
+                        </div>
+
+                        <!-- Expense List -->
+                        <div id="admin-expenses-list" class="space-y-2">
+                            <!-- Populated by renderExpensesList() -->
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: VENTAS POR CLIENTE (PAGADO / DEBE) -->
+                    <div id="admin-view-clients" class="hidden space-y-3">
+                        <!-- Resumen de Cartera -->
+                        <div class="grid grid-cols-3 gap-1.5 text-center">
+                            <div class="bg-slate-100 border border-slate-200 rounded-xl p-2">
+                                <span class="text-[9px] font-bold text-slate-600 block uppercase">Vendido</span>
+                                <span id="clients-total-sold" class="text-xs font-black text-slate-900 block mt-0.5">$0</span>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                                <span class="text-[9px] font-bold text-emerald-800 block uppercase">Pagado</span>
+                                <span id="clients-total-paid" class="text-xs font-black text-emerald-950 block mt-0.5">$0</span>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-2">
+                                <span class="text-[9px] font-bold text-rose-800 block uppercase">Me Deben</span>
+                                <span id="clients-total-owed" class="text-xs font-black text-rose-950 block mt-0.5">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-extrabold text-xs text-slate-900">Ventas por Cliente</h4>
+                                <p class="text-[10px] text-slate-500">Controla cuánto vendiste y quién te debe o pagó.</p>
+                            </div>
+                            <button onclick="toggleClientSaleForm()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs transition active:scale-95">
+                                <i class="fa-solid fa-plus text-[9px]"></i>
+                                <span>Venta</span>
+                            </button>
+                        </div>
+
+                        <!-- Form: Registrar Venta por Cliente -->
+                        <div id="admin-new-sale-box" class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-emerald-950">👤 Registrar Venta a Cliente</span>
+                                <button onclick="toggleClientSaleForm()" class="text-xs text-slate-400 hover:text-slate-600">&times;</button>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Nombre del Cliente *</label>
+                                    <input type="text" id="sale-client-name" list="known-clients-list" placeholder="Ej: Doña Martha" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <datalist id="known-clients-list"></datalist>
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Celular WhatsApp (Opc.)</label>
+                                    <input type="tel" id="sale-client-phone" placeholder="Ej: 3101234567" maxlength="10" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Detalle / Qué compró *</label>
+                                <input type="text" id="sale-detail" placeholder="Ej: 1 Caja x6 + 2 tradicionales" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Valor Total (COP) *</label>
+                                    <input type="number" id="sale-amount" placeholder="Ej: 15000" min="1" step="100" class="w-full text-xs font-black bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Fecha *</label>
+                                    <input type="date" id="sale-date" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs pt-0.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="sale_paid_status" value="paid" checked class="peer sr-only">
+                                    <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-100 peer-checked:text-emerald-950 text-center font-bold">
+                                        ✅ Ya me pagó
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="sale_paid_status" value="owed" class="peer sr-only">
+                                    <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-rose-600 peer-checked:bg-rose-100 peer-checked:text-rose-950 text-center font-bold">
+                                        ⏳ Me debe (Fiado)
+                                    </div>
+                                </label>
+                            </div>
+
+                            <button onclick="addClientSale()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition active:scale-95">
+                                Registrar Venta
+                            </button>
+                        </div>
+
+                        <!-- Filter & Search -->
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="client-sales-search" oninput="renderClientSalesList()" placeholder="Buscar cliente..." class="flex-1 bg-slate-100 text-xs px-3 py-1.5 rounded-xl outline-none focus:bg-white focus:ring-1 focus:ring-emerald-500 border border-transparent focus:border-emerald-300">
+                            <select id="client-sales-filter" onchange="renderClientSalesList()" class="bg-slate-100 text-[11px] font-bold px-2 py-1.5 rounded-xl outline-none">
+                                <option value="all">Todos</option>
+                                <option value="owed">⏳ Me deben</option>
+                                <option value="paid">✅ Al día</option>
+                            </select>
+                        </div>
+
+                        <!-- Client Sales List -->
+                        <div id="admin-clients-list" class="space-y-2.5">
+                            <!-- Populated by renderClientSalesList() -->
+                        </div>
+                    </div>
+
+                    <!-- Lock session button -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <button onclick="lockAdmin()" class="w-full py-2 text-xs font-bold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                            Cerrar Sesión de Administrador
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Lock session button -->
-                <button onclick="lockAdmin()" class="w-full py-1.5 text-[11px] font-semibold text-slate-400 hover:text-slate-600 transition">
-                    Cerrar Sesión de Administrador
-                </button>
             </div>
 
         </div>
@@ -727,8 +1134,8 @@
         // Store WhatsApp Phone Number
         let VENDOR_WHATSAPP = localStorage.getItem('don_bunuelo_phone') || "573100000000";
 
-        // Products Catalog
-        const products = [
+        // Factory Default Products Catalog
+        const DEFAULT_PRODUCTS = [
             {
                 id: 1,
                 name: "Buñuelo Tradicional Dorado",
@@ -737,7 +1144,8 @@
                 desc: "100% queso costeño campesino. Dorado, crujiente y aireado.",
                 tag: "Favorito",
                 tagColor: "bg-amber-100 text-amber-900 border-amber-300",
-                image: "./assets/images/bunuelo-tradicional.jpg"
+                image: "./assets/images/bunuelo-tradicional.jpg",
+                active: true
             },
             {
                 id: 2,
@@ -747,7 +1155,8 @@
                 desc: "Dos buñuelos calientes de la paila para compartir.",
                 tag: "Más Pedido",
                 tagColor: "bg-emerald-100 text-emerald-900 border-emerald-300",
-                image: "./assets/images/bunuelo-pareja.jpg"
+                image: "./assets/images/bunuelo-pareja.jpg",
+                active: true
             },
             {
                 id: 3,
@@ -757,7 +1166,8 @@
                 desc: "Caja térmica para mantenerlos crocantes y calientes hasta tu mesa.",
                 tag: "Ahorro",
                 tagColor: "bg-orange-100 text-orange-900 border-orange-300",
-                image: "./assets/images/caja-familiar.jpg"
+                image: "./assets/images/caja-familiar.jpg",
+                active: true
             },
             {
                 id: 4,
@@ -767,7 +1177,8 @@
                 desc: "Doce unidades para celebrar con amigos y familia.",
                 tag: "Super Promo",
                 tagColor: "bg-red-100 text-red-900 border-red-300",
-                image: "./assets/images/caja-novenera.jpg"
+                image: "./assets/images/caja-novenera.jpg",
+                active: true
             },
             {
                 id: 5,
@@ -777,7 +1188,8 @@
                 desc: "Centro volcánico de arequipe cremoso artesanal.",
                 tag: "Gourmet",
                 tagColor: "bg-yellow-100 text-yellow-900 border-yellow-300",
-                image: "./assets/images/bunuelo-arequipe.jpg"
+                image: "./assets/images/bunuelo-arequipe.jpg",
+                active: true
             },
             {
                 id: 6,
@@ -787,7 +1199,8 @@
                 desc: "La combinación patria perfecta de dulce veleño y queso fundido.",
                 tag: "Tradicional",
                 tagColor: "bg-purple-100 text-purple-900 border-purple-300",
-                image: "./assets/images/bunuelo-bocadillo.jpg"
+                image: "./assets/images/bunuelo-bocadillo.jpg",
+                active: true
             },
             {
                 id: 7,
@@ -797,14 +1210,80 @@
                 desc: "Relleno generoso de auténtica crema de avellanas caliente.",
                 tag: "Top Goloso",
                 tagColor: "bg-stone-200 text-stone-900 border-stone-400",
-                image: "./assets/images/bunuelo-nutella.jpg"
+                image: "./assets/images/bunuelo-nutella.jpg",
+                active: true
             }
         ];
+
+        // Active Products State (Persistent in localStorage)
+        let products = [];
+        try {
+            const savedProducts = localStorage.getItem('casa_bunuelo_products');
+            if (savedProducts) {
+                products = JSON.parse(savedProducts);
+            } else {
+                products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+            }
+        } catch (e) {
+            products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        }
+
+        function safeStorageSet(key, value) {
+            try {
+                localStorage.setItem(key, value);
+                return true;
+            } catch (e) {
+                showToast("Memoria Llena", "No se pudo guardar: libera espacio o usa fotos más pequeñas.");
+                return false;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getTodayISO() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function compressImageFile(file, maxSize, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                    const w = Math.max(1, Math.round(img.width * scale));
+                    const h = Math.max(1, Math.round(img.height * scale));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = function() { callback(e.target.result); };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveProductsToStorage() {
+            safeStorageSet('casa_bunuelo_products', JSON.stringify(products));
+        }
 
         // Cart State
         let cart = [];
         try {
-            const saved = localStorage.getItem('don_bunuelo_cart');
+            const saved = localStorage.getItem('casa_bunuelo_cart') || localStorage.getItem('don_bunuelo_cart');
             if (saved) {
                 cart = JSON.parse(saved).filter(item => products.some(p => p.id === item.id));
             }
@@ -839,7 +1318,8 @@
             const container = document.getElementById('mobile-products-container');
             const emptyEl = document.getElementById('empty-search');
 
-            let filtered = products;
+            // Only show active products to customers (descatalogados are hidden!)
+            let filtered = products.filter(p => p.active !== false);
 
             if (currentCategory !== 'all') {
                 filtered = filtered.filter(p => p.category === currentCategory);
@@ -870,15 +1350,15 @@
                     <!-- Image -->
                     <div class="relative w-20 h-20 rounded-xl overflow-hidden bg-amber-50 shrink-0">
                         <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">
-                        <span class="absolute top-1 left-1 text-[8px] font-extrabold px-1.5 py-0.5 rounded-md border shadow-xs ${p.tagColor}">
-                            ${p.tag}
+                        <span class="absolute top-1 left-1 text-[8px] font-extrabold px-1.5 py-0.5 rounded-md border shadow-xs ${p.tagColor || 'bg-amber-100 text-amber-900 border-amber-300'}">
+                            ${p.tag || 'Delicioso'}
                         </span>
                     </div>
 
                     <!-- Details -->
                     <div class="flex-1 min-w-0 pr-1">
                         <h4 class="font-bold text-xs text-slate-900 leading-snug truncate">${p.name}</h4>
-                        <p class="text-[10px] text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">${p.desc}</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">${p.desc || ''}</p>
                         <p class="text-xs font-black text-brand-950 mt-1">$${p.price.toLocaleString('es-CO')} COP</p>
                     </div>
 
@@ -979,8 +1459,17 @@
             const existing = cart.find(x => x.id === id);
             if (existing) {
                 existing.qty++;
+                existing.price = product.price;
+                existing.name = product.name;
+                existing.image = product.image;
             } else {
-                cart.push({ ...product, qty: 1 });
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    qty: 1
+                });
             }
 
             saveCart();
@@ -993,6 +1482,9 @@
             playPopSound();
             const item = cart.find(x => x.id === id);
             if (!item) return;
+
+            const product = products.find(p => p.id === id);
+            if (product) item.price = product.price;
 
             item.qty += delta;
             if (item.qty <= 0) {
@@ -1014,7 +1506,7 @@
         }
 
         function saveCart() {
-            localStorage.setItem('don_bunuelo_cart', JSON.stringify(cart));
+            localStorage.setItem('casa_bunuelo_cart', JSON.stringify(cart));
         }
 
         function getRequiredMinOrder() {
@@ -1036,6 +1528,16 @@
         }
 
         function updateCartUI() {
+            // Sync cart items with current product catalog prices and details
+            cart.forEach(item => {
+                const prod = products.find(p => p.id === item.id);
+                if (prod) {
+                    item.price = prod.price;
+                    item.name = prod.name;
+                    item.image = prod.image;
+                }
+            });
+
             const count = cart.reduce((sum, item) => sum + item.qty, 0);
             const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
             const reqMin = getRequiredMinOrder();
@@ -1226,7 +1728,7 @@
             }
         }
 
-        // Flash Batch State (Controlled by Admin with Countdown Timer)
+        // Flash Batch State (Controlled by Admin with Countdown Timer or ?paila= link)
         let flashBatch = {
             active: false,
             expiresAt: 0,
@@ -1240,14 +1742,39 @@
                     flashBatch.active = false;
                 }
             }
+            const urlParams = new URLSearchParams(window.location.search);
+            const sharedExp = parseInt(urlParams.get('paila'), 10);
+            const sharedMins = parseInt(urlParams.get('mins'), 10);
+            if (!isNaN(sharedExp) && sharedExp > Date.now() && (sharedExp - Date.now()) <= 24 * 60 * 60 * 1000) {
+                flashBatch.active = true;
+                flashBatch.expiresAt = sharedExp;
+                flashBatch.durationMinutes = !isNaN(sharedMins) && sharedMins > 0 ? sharedMins : 30;
+                localStorage.setItem('don_bunuelo_flash', JSON.stringify(flashBatch));
+            }
         } catch (e) {
             flashBatch = { active: false, expiresAt: 0, durationMinutes: 30 };
         }
 
         let adminUnlocked = false;
+        try {
+            adminUnlocked = localStorage.getItem('casa_bunuelo_admin_unlocked') === 'true';
+        } catch (e) {
+            adminUnlocked = false;
+        }
 
         function saveFlashState() {
-            localStorage.setItem('don_bunuelo_flash', JSON.stringify(flashBatch));
+            safeStorageSet('don_bunuelo_flash', JSON.stringify(flashBatch));
+        }
+
+        function handleTimingChange() {
+            const timingRadio = document.querySelector('input[name="order_timing"]:checked');
+            const scheduledFields = document.getElementById('scheduled-fields');
+            if (!scheduledFields) return;
+            if (timingRadio && timingRadio.value === 'inmediato') {
+                scheduledFields.classList.add('hidden');
+            } else {
+                scheduledFields.classList.remove('hidden');
+            }
         }
 
         function handleDeliveryTypeChange() {
@@ -1471,30 +1998,45 @@
             }
         }, 1000);
 
+        function showAppNotification(title, body, icon) {
+            if (!("Notification" in window) || Notification.permission !== "granted") return false;
+            const opts = { body: body, icon: icon || "./assets/images/icon-192.png" };
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.ready.then(reg => {
+                    if (reg && reg.showNotification) {
+                        reg.showNotification(title, opts);
+                    } else {
+                        try { new Notification(title, opts); } catch (e) {}
+                    }
+                }).catch(() => {
+                    try { new Notification(title, opts); } catch (e) {}
+                });
+            } else {
+                try { new Notification(title, opts); } catch (e) {}
+            }
+            return true;
+        }
+
         // Web Notification Subscription for Cell Phones
         function subscribeToNotifications() {
             if (!("Notification" in window)) {
-                alert('Las notificaciones no son compatibles con este navegador.');
+                alert('Las notificaciones no son compatibles con este navegador. Te recomendamos abrir la app en Google Chrome o pedir por WhatsApp.');
                 return;
             }
 
             if (Notification.permission === "granted") {
-                showToast("Notificaciones Activas", "Ya estás suscrito(a) a las alertas de paila caliente.");
+                showToast("Notificaciones Activas", "Este navegador ya tiene permisos de alerta.");
+                showAppNotification("🔔 Alertas Activas - La Casa del Buñuelo", "Notificación de prueba en este dispositivo.", "./assets/images/icon-192.png");
                 return;
             }
 
             Notification.requestPermission().then(permission => {
                 if (permission === "granted") {
                     playPopSound();
-                    showToast("¡Listo! 🔔", "Te avisaremos cuando encendamos la paila en Engativá Centro.");
-                    try {
-                        new Notification("🔔 La Casa del Buñuelo - Engativá Centro", {
-                            body: "¡Alertas activadas! Te avisaremos en cuanto haya buñuelos recién salidos de la paila.",
-                            icon: "./assets/images/logo.jpg"
-                        });
-                    } catch (e) {}
+                    showToast("¡Listo! 🔔", "Alertas activadas en este navegador.");
+                    showAppNotification("🔔 La Casa del Buñuelo - Engativá Centro", "¡Alertas activadas en este dispositivo!", "./assets/images/icon-192.png");
                 } else {
-                    alert('Puedes activar las notificaciones en los ajustes de tu navegador para no perderte las tandas calientes.');
+                    alert('Puedes activar las notificaciones en los ajustes de tu navegador.');
                 }
             });
         }
@@ -1613,6 +2155,7 @@
             if (adminUnlocked) {
                 document.getElementById('admin-pin-screen').classList.add('hidden');
                 document.getElementById('admin-controls-screen').classList.remove('hidden');
+                switchAdminTab(activeAdminTab || 'products');
                 updateAdminControlsView();
             } else {
                 document.getElementById('admin-pin-screen').classList.remove('hidden');
@@ -1632,8 +2175,10 @@
             
             if (input === savedPin || input === '1718') {
                 adminUnlocked = true;
+                safeStorageSet('casa_bunuelo_admin_unlocked', 'true');
                 document.getElementById('admin-pin-screen').classList.add('hidden');
                 document.getElementById('admin-controls-screen').classList.remove('hidden');
+                switchAdminTab(activeAdminTab || 'products');
                 updateAdminControlsView();
             } else {
                 alert('PIN incorrecto. El PIN es 1718.');
@@ -1643,8 +2188,277 @@
 
         function lockAdmin() {
             adminUnlocked = false;
+            try { localStorage.removeItem('casa_bunuelo_admin_unlocked'); } catch (e) {}
             closeAdminModal();
             showToast("Sesión Cerrada", "Modo administrador bloqueado.");
+        }
+
+        // --- Admin Tabs and Product Management ---
+        let activeAdminTab = 'products';
+        try {
+            activeAdminTab = localStorage.getItem('casa_bunuelo_admin_tab') || 'products';
+        } catch (e) {
+            activeAdminTab = 'products';
+        }
+
+        function switchAdminTab(tab) {
+            const validTabs = ['products', 'flash', 'expenses', 'clients'];
+            if (!validTabs.includes(tab)) tab = 'products';
+            activeAdminTab = tab;
+            safeStorageSet('casa_bunuelo_admin_tab', tab);
+
+            validTabs.forEach(t => {
+                const btn = document.getElementById(`admin-tab-btn-${t}`);
+                const view = document.getElementById(`admin-view-${t}`);
+                if (t === tab) {
+                    if (btn) btn.className = "py-1.5 px-1 rounded-xl text-[11px] font-extrabold transition flex flex-col sm:flex-row items-center justify-center gap-1 bg-white text-brand-950 shadow-xs";
+                    if (view) view.classList.remove('hidden');
+                } else {
+                    if (btn) btn.className = "py-1.5 px-1 rounded-xl text-[11px] font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-600 hover:text-slate-900";
+                    if (view) view.classList.add('hidden');
+                }
+            });
+
+            if (tab === 'products') {
+                renderAdminProductsList();
+            } else if (tab === 'flash') {
+                updateAdminControlsView();
+            } else if (tab === 'expenses') {
+                initAccountingDefaults();
+                renderExpensesList();
+            } else if (tab === 'clients') {
+                initAccountingDefaults();
+                renderClientSalesList();
+            }
+        }
+
+        function renderAdminProductsList() {
+            const list = document.getElementById('admin-products-list');
+            if (!list) return;
+
+            if (products.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-6 text-slate-400 text-xs">
+                        No hay productos en el catálogo. Toca "+ Nuevo" para agregar uno.
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = products.map(p => {
+                const isActive = p.active !== false;
+                const statusBadge = isActive
+                    ? `<span class="text-[9px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md">✅ Visible en Menú</span>`
+                    : `<span class="text-[9px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-md">⛔ Descatalogado</span>`;
+                
+                return `
+                <div class="bg-white border ${isActive ? 'border-slate-200' : 'border-rose-300 bg-rose-50/20'} rounded-2xl p-3 shadow-xs space-y-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-amber-50 border border-slate-200 shrink-0">
+                            <img src="${p.image}" id="admin-prod-img-${p.id}" class="w-full h-full object-cover">
+                            <label class="absolute inset-0 bg-black/60 text-white flex flex-col items-center justify-center opacity-0 hover:opacity-100 transition cursor-pointer text-[9px] font-bold">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>Cambiar</span>
+                                <input type="file" accept="image/*" class="sr-only" onchange="handleAdminImageUpload(${p.id}, this)">
+                            </label>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                ${statusBadge}
+                                <button onclick="deleteProduct(${p.id})" class="text-[10px] text-slate-400 hover:text-rose-600 font-bold p-1 transition" title="Eliminar Producto">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                            <input type="text" id="admin-name-${p.id}" value="${escapeHtml(p.name)}" class="w-full text-xs font-bold text-slate-900 border border-slate-200 rounded-lg px-2 py-1 outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Precio (COP):</label>
+                            <div class="relative">
+                                <span class="absolute left-2.5 top-1.5 text-xs font-bold text-slate-400">$</span>
+                                <input type="number" id="admin-price-${p.id}" value="${p.price}" step="100" class="w-full pl-6 pr-2 py-1.5 border border-slate-200 rounded-xl text-xs font-black text-brand-950 outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Categoría:</label>
+                            <select id="admin-cat-${p.id}" class="w-full py-1.5 px-2 border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:border-brand-600 focus:ring-1 focus:ring-brand-500">
+                                <option value="tradicional" ${p.category === 'tradicional' ? 'selected' : ''}>🧀 Tradicionales</option>
+                                <option value="cajas" ${p.category === 'cajas' ? 'selected' : ''}>📦 Cajas & Promos</option>
+                                <option value="rellenos" ${p.category === 'rellenos' ? 'selected' : ''}>🍫 Rellenos Gourmet</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                        <button onclick="toggleProductActive(${p.id})" class="text-[10px] font-bold px-2.5 py-1.5 rounded-xl border transition ${isActive ? 'bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border-slate-200' : 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'}">
+                            ${isActive ? '⛔ Descatalogar' : '✅ Activar en Menú'}
+                        </button>
+
+                        <div class="flex items-center gap-1.5">
+                            <label class="cursor-pointer text-[10px] font-bold px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 flex items-center gap-1 transition">
+                                <i class="fa-solid fa-camera"></i>
+                                <span>Foto</span>
+                                <input type="file" accept="image/*" class="sr-only" onchange="handleAdminImageUpload(${p.id}, this)">
+                            </label>
+                            <button onclick="saveProductDetails(${p.id})" class="text-[10px] font-bold px-3 py-1.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white shadow-2xs transition active:scale-95">
+                                Guardar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function saveProductDetails(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+
+            const nameInput = document.getElementById(`admin-name-${id}`);
+            const priceInput = document.getElementById(`admin-price-${id}`);
+            const catInput = document.getElementById(`admin-cat-${id}`);
+
+            if (nameInput) p.name = nameInput.value.trim() || p.name;
+            if (priceInput) p.price = parseInt(priceInput.value, 10) || p.price;
+            if (catInput) p.category = catInput.value;
+
+            saveProductsToStorage();
+            renderProducts();
+            updateCartUI();
+            renderAdminProductsList();
+            showToast("Guardado", `${p.name} ($${p.price.toLocaleString('es-CO')})`);
+        }
+
+        function toggleProductActive(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+
+            p.active = (p.active === false ? true : false);
+            saveProductsToStorage();
+            renderProducts();
+            renderAdminProductsList();
+
+            if (p.active) {
+                showToast("Activado", `${p.name} visible en el menú.`);
+            } else {
+                showToast("Descatalogado", `${p.name} ocultado del menú.`);
+            }
+        }
+
+        function deleteProduct(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+
+            if (confirm(`¿Seguro que deseas eliminar "${p.name}" del catálogo?`)) {
+                products = products.filter(x => x.id !== id);
+                cart = cart.filter(x => x.id !== id);
+                saveProductsToStorage();
+                saveCart();
+                renderProducts();
+                updateCartUI();
+                renderAdminProductsList();
+                showToast("Eliminado", `Producto removido del catálogo.`);
+            }
+        }
+
+        function handleAdminImageUpload(id, input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            compressImageFile(file, 600, 0.78, function(dataUrl) {
+                const p = products.find(x => x.id === id);
+                if (p) {
+                    p.image = dataUrl;
+                    saveProductsToStorage();
+                    renderProducts();
+                    renderAdminProductsList();
+                    showToast("Foto Actualizada", p.name);
+                }
+            });
+        }
+
+        let newProductImageData = null;
+
+        function previewNewProductImage(input) {
+            if (!input.files || !input.files[0]) return;
+            compressImageFile(input.files[0], 600, 0.78, function(dataUrl) {
+                newProductImageData = dataUrl;
+                const previewImg = document.getElementById('new-prod-preview-img');
+                const container = document.getElementById('new-prod-preview-container');
+                if (previewImg && container) {
+                    previewImg.src = newProductImageData;
+                    container.classList.remove('hidden');
+                }
+            });
+        }
+
+        function toggleNewProductBox() {
+            const box = document.getElementById('admin-new-product-box');
+            if (box) {
+                box.classList.toggle('hidden');
+            }
+        }
+
+        function addNewProduct() {
+            const name = document.getElementById('new-prod-name').value.trim();
+            const price = parseInt(document.getElementById('new-prod-price').value, 10);
+            const category = document.getElementById('new-prod-cat').value;
+            const desc = document.getElementById('new-prod-desc').value.trim();
+
+            if (!name) {
+                alert('Por favor escribe el nombre del producto.');
+                document.getElementById('new-prod-name').focus();
+                return;
+            }
+            if (isNaN(price) || price <= 0) {
+                alert('Por favor indica un precio válido (mayor a 0).');
+                document.getElementById('new-prod-price').focus();
+                return;
+            }
+
+            const image = newProductImageData || "./assets/images/bunuelo-tradicional.jpg";
+            
+            const newProd = {
+                id: Date.now(),
+                name: name,
+                category: category,
+                price: price,
+                desc: desc || "Preparado fresco con queso costeño artesanal.",
+                tag: "Nuevo",
+                tagColor: "bg-emerald-100 text-emerald-900 border-emerald-300",
+                image: image,
+                active: true
+            };
+
+            products.push(newProd);
+            saveProductsToStorage();
+            renderProducts();
+            renderAdminProductsList();
+
+            // Reset form
+            document.getElementById('new-prod-name').value = '';
+            document.getElementById('new-prod-price').value = '';
+            document.getElementById('new-prod-desc').value = '';
+            newProductImageData = null;
+            const container = document.getElementById('new-prod-preview-container');
+            if (container) container.classList.add('hidden');
+            toggleNewProductBox();
+
+            showToast("¡Nuevo Producto!", `${name} agregado al menú`);
+        }
+
+        function resetDefaultProducts() {
+            if (confirm("¿Deseas restaurar el menú a los 7 productos originales de fábrica? Se restablecerán los precios originales.")) {
+                products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                saveProductsToStorage();
+                renderProducts();
+                updateCartUI();
+                renderAdminProductsList();
+                showToast("Restaurado", "Menú original restablecido.");
+            }
         }
 
         function setAdminMinutes(mins) {
@@ -1682,19 +2496,38 @@
         }
 
         function broadcastPushNotification() {
-            if ("Notification" in window && Notification.permission === "granted") {
-                try {
-                    new Notification("🔥 ¡PAILA ENCENDIDA EN ENGATIVÁ CENTRO!", {
-                        body: `Tanda caliente de buñuelos disponible por los próximos ${flashBatch.durationMinutes || 30} minutos. ¡Pide los tuyos ya!`,
-                        icon: "./assets/images/bunuelo-tradicional.jpg"
-                    });
-                    showToast("Notificación Enviada", "Alerta móvil lanzada exitosamente.");
-                } catch (e) {
-                    showToast("Notificación", "Se lanzó el evento a los dispositivos conectados.");
-                }
-            } else {
-                showToast("Alerta Lista", "Los clientes con notificaciones activadas verán la alerta.");
+            if (!("Notification" in window)) {
+                alert("Este navegador no soporta notificaciones web.");
+                return;
             }
+            if (Notification.permission === "granted") {
+                showAppNotification(
+                    "🔥 ¡PAILA ENCENDIDA EN ENGATIVÁ CENTRO!",
+                    `Tanda caliente disponible por ${flashBatch.durationMinutes || 30} min. ¡Pide los tuyos ya!`,
+                    "./assets/images/icon-192.png"
+                );
+                showToast("Notificación de Prueba", "Enviada a este dispositivo. Para otros celulares usa el botón de WhatsApp.");
+            } else {
+                Notification.requestPermission().then(perm => {
+                    if (perm === "granted") {
+                        broadcastPushNotification();
+                    } else {
+                        alert("Activa el permiso de notificaciones en tu navegador para probar alertas en este dispositivo.");
+                    }
+                });
+            }
+        }
+
+        function shareFlashBatchWhatsApp() {
+            if (!flashBatch.active || Date.now() >= flashBatch.expiresAt) {
+                alert("Primero enciende la paila arriba ('Encender Paila & Iniciar Cuenta Regresiva') para generar el enlace con el contador en vivo.");
+                return;
+            }
+            const baseUrl = window.location.href.split('?')[0];
+            const liveUrl = `${baseUrl}?paila=${flashBatch.expiresAt}&mins=${flashBatch.durationMinutes || 30}`;
+            const minsLeft = Math.max(1, Math.ceil((flashBatch.expiresAt - Date.now()) / 60000));
+            const msg = `🔥 *¡PAILA ENCENDIDA EN LA CASA DEL BUÑUELO!* 🍩\n\nAcabamos de prender la freidora en Engativá Centro. Tanda caliente limitada por los próximos *${minsLeft} minutos*.\n\n👉 Pide aquí con el contador en vivo antes de que se agoten:\n${liveUrl}`;
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
         function updateAdminControlsView() {
@@ -1738,6 +2571,412 @@
             if (pill) pill.innerText = formatted;
         }
 
+        // --- Contabilidad: Gastos por Factura & Ventas por Cliente ---
+        let expenses = [];
+        try {
+            const savedExp = localStorage.getItem('casa_bunuelo_expenses');
+            if (savedExp) expenses = JSON.parse(savedExp);
+        } catch (e) { expenses = []; }
+
+        let clientSales = [];
+        try {
+            const savedSales = localStorage.getItem('casa_bunuelo_client_sales');
+            if (savedSales) clientSales = JSON.parse(savedSales);
+        } catch (e) { clientSales = []; }
+
+        function saveExpenses() {
+            safeStorageSet('casa_bunuelo_expenses', JSON.stringify(expenses));
+        }
+
+        function saveClientSales() {
+            safeStorageSet('casa_bunuelo_client_sales', JSON.stringify(clientSales));
+        }
+
+        function initAccountingDefaults() {
+            const today = getTodayISO();
+            const expDate = document.getElementById('expense-date');
+            if (expDate && !expDate.value) expDate.value = today;
+            const saleDate = document.getElementById('sale-date');
+            if (saleDate && !saleDate.value) saleDate.value = today;
+        }
+
+        function toggleExpenseForm() {
+            const box = document.getElementById('admin-new-expense-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function toggleClientSaleForm() {
+            const box = document.getElementById('admin-new-sale-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function addExpense() {
+            const date = document.getElementById('expense-date').value || getTodayISO();
+            const invoiceNumber = document.getElementById('expense-invoice').value.trim();
+            const supplier = document.getElementById('expense-supplier').value.trim();
+            const category = document.getElementById('expense-category').value;
+            const description = document.getElementById('expense-desc').value.trim();
+            const amount = parseInt(document.getElementById('expense-amount').value, 10);
+
+            if (!description) {
+                alert('Escribe qué compraste en la factura.');
+                document.getElementById('expense-desc').focus();
+                return;
+            }
+            if (isNaN(amount) || amount <= 0) {
+                alert('Ingresa el valor total de la factura (mayor a 0).');
+                document.getElementById('expense-amount').focus();
+                return;
+            }
+
+            expenses.unshift({
+                id: Date.now(),
+                date: date,
+                invoiceNumber: invoiceNumber || 'Sin N°',
+                supplier: supplier || 'Proveedor general',
+                category: category,
+                description: description,
+                amount: amount,
+                createdAt: new Date().toISOString()
+            });
+
+            saveExpenses();
+            renderExpensesList();
+
+            document.getElementById('expense-invoice').value = '';
+            document.getElementById('expense-supplier').value = '';
+            document.getElementById('expense-desc').value = '';
+            document.getElementById('expense-amount').value = '';
+            showToast("Factura Guardada", `$${amount.toLocaleString('es-CO')} en ${category}`);
+        }
+
+        function deleteExpense(id) {
+            if (!confirm('¿Eliminar esta factura de gastos?')) return;
+            expenses = expenses.filter(x => x.id !== id);
+            saveExpenses();
+            renderExpensesList();
+            showToast("Eliminado", "Factura removida de contabilidad.");
+        }
+
+        function updateAccountingSummary() {
+            const totalIncome = clientSales.filter(s => s.paid).reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+            const totalExp = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+            const balance = totalIncome - totalExp;
+
+            const incEl = document.getElementById('acc-total-income');
+            const expEl = document.getElementById('acc-total-expenses');
+            const balEl = document.getElementById('acc-net-balance');
+            if (incEl) incEl.innerText = `$${totalIncome.toLocaleString('es-CO')}`;
+            if (expEl) expEl.innerText = `$${totalExp.toLocaleString('es-CO')}`;
+            if (balEl) {
+                balEl.innerText = `${balance < 0 ? '-' : ''}$${Math.abs(balance).toLocaleString('es-CO')}`;
+                balEl.className = `text-xs font-black block mt-0.5 ${balance >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+            }
+        }
+
+        function renderExpensesList() {
+            updateAccountingSummary();
+            const list = document.getElementById('admin-expenses-list');
+            if (!list) return;
+
+            const q = (document.getElementById('expense-search')?.value || '').toLowerCase().trim();
+            const monthFilter = document.getElementById('expense-month-filter')?.value || 'all';
+            const currentYM = getTodayISO().slice(0, 7);
+
+            const filtered = expenses.filter(e => {
+                if (monthFilter === 'current' && !(e.date || '').startsWith(currentYM)) return false;
+                if (q) {
+                    const hay = `${e.invoiceNumber} ${e.supplier} ${e.category} ${e.description}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">No hay facturas de gastos registradas aún.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(e => `
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-xs space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[9px] font-black bg-amber-100 text-brand-950 px-2 py-0.5 rounded-md">${escapeHtml(e.category)}</span>
+                                <span class="text-[9px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">🧾 ${escapeHtml(e.invoiceNumber)}</span>
+                                <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(e.date)}</span>
+                            </div>
+                            <p class="text-xs font-extrabold text-slate-900 mt-1">${escapeHtml(e.description)}</p>
+                            <p class="text-[10px] text-slate-500">Proveedor: <b>${escapeHtml(e.supplier)}</b></p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-xs font-black text-rose-700">-$${Number(e.amount).toLocaleString('es-CO')}</p>
+                            <button onclick="deleteExpense(${e.id})" class="text-[10px] text-slate-400 hover:text-rose-600 p-1 mt-1" title="Eliminar factura">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copyAccountingSummary() {
+            const totalIncome = clientSales.filter(s => s.paid).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+            const totalOwed = clientSales.filter(s => !s.paid).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+            const totalExp = expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+            const balance = totalIncome - totalExp;
+
+            let text = `📊 *CONTABILIDAD - LA CASA DEL BUÑUELO* (${getTodayISO()})\n`;
+            text += `✅ Ventas cobradas: $${totalIncome.toLocaleString('es-CO')}\n`;
+            text += `⏳ Por cobrar (fiado): $${totalOwed.toLocaleString('es-CO')}\n`;
+            text += `🧾 Gastos (facturas): $${totalExp.toLocaleString('es-CO')}\n`;
+            text += `💰 Balance neto: ${balance < 0 ? '-' : ''}$${Math.abs(balance).toLocaleString('es-CO')}\n`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("Copiado", "Resumen contable listo para pegar.");
+            }).catch(() => {
+                prompt("Copia tu resumen contable:", text);
+            });
+        }
+
+        function exportAccountingCSV() {
+            const rows = [['Tipo', 'Fecha', 'Referencia_o_Cliente', 'Categoria_o_Telefono', 'Detalle', 'Estado', 'Valor_COP']];
+            expenses.forEach(e => {
+                rows.push(['GASTO', e.date, e.invoiceNumber + ' - ' + e.supplier, e.category, e.description, 'Pagado', -Math.abs(Number(e.amount) || 0)]);
+            });
+            clientSales.forEach(s => {
+                rows.push(['VENTA', s.date, s.clientName, s.clientPhone || '', s.detail, s.paid ? 'Pagado' : 'Debe', Number(s.amount) || 0]);
+            });
+            const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `contabilidad-casa-bunuelo-${getTodayISO()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("CSV Descargado", "Archivo listo para abrir en Excel.");
+        }
+
+        function addClientSale() {
+            const clientName = document.getElementById('sale-client-name').value.trim();
+            const clientPhone = document.getElementById('sale-client-phone').value.trim();
+            const detail = document.getElementById('sale-detail').value.trim();
+            const amount = parseInt(document.getElementById('sale-amount').value, 10);
+            const date = document.getElementById('sale-date').value || getTodayISO();
+            const statusRadio = document.querySelector('input[name="sale_paid_status"]:checked');
+            const paid = statusRadio ? statusRadio.value === 'paid' : true;
+
+            if (!clientName) {
+                alert('Escribe el nombre del cliente.');
+                document.getElementById('sale-client-name').focus();
+                return;
+            }
+            if (!detail) {
+                alert('Escribe qué compró el cliente.');
+                document.getElementById('sale-detail').focus();
+                return;
+            }
+            if (isNaN(amount) || amount <= 0) {
+                alert('Ingresa un valor válido (mayor a 0).');
+                document.getElementById('sale-amount').focus();
+                return;
+            }
+
+            clientSales.unshift({
+                id: Date.now(),
+                date: date,
+                clientName: clientName,
+                clientPhone: clientPhone,
+                detail: detail,
+                amount: amount,
+                paid: paid,
+                createdAt: new Date().toISOString()
+            });
+
+            saveClientSales();
+            renderClientSalesList();
+            updateAccountingSummary();
+
+            document.getElementById('sale-client-name').value = '';
+            document.getElementById('sale-client-phone').value = '';
+            document.getElementById('sale-detail').value = '';
+            document.getElementById('sale-amount').value = '';
+            showToast(paid ? "Venta Pagada" : "Fiado Registrado", `${clientName} • $${amount.toLocaleString('es-CO')}`);
+        }
+
+        function toggleSalePaid(id) {
+            const sale = clientSales.find(s => s.id === id);
+            if (!sale) return;
+            sale.paid = !sale.paid;
+            saveClientSales();
+            renderClientSalesList();
+            updateAccountingSummary();
+            showToast(sale.paid ? "✅ Marcado Pagado" : "⏳ Marcado Debe", sale.clientName);
+        }
+
+        function settleClientDebt(normName) {
+            let changed = 0;
+            clientSales.forEach(s => {
+                if (s.clientName.trim().toLowerCase() === normName && !s.paid) {
+                    s.paid = true;
+                    changed++;
+                }
+            });
+            if (changed > 0) {
+                saveClientSales();
+                renderClientSalesList();
+                updateAccountingSummary();
+                showToast("Cuenta Saldada", "Todas las compras del cliente pasaron a Pagado.");
+            }
+        }
+
+        function deleteClientSale(id) {
+            if (!confirm('¿Eliminar este registro de venta?')) return;
+            clientSales = clientSales.filter(s => s.id !== id);
+            saveClientSales();
+            renderClientSalesList();
+            updateAccountingSummary();
+            showToast("Eliminado", "Venta removida.");
+        }
+
+        function sendClientDebtWhatsApp(phone, name, owedAmount) {
+            const clean = String(phone || '').replace(/\D/g, '');
+            if (!clean) {
+                alert('Este cliente no tiene celular guardado.');
+                return;
+            }
+            const fullPhone = clean.length === 10 ? `57${clean}` : clean;
+            const msg = `¡Hola ${name}! 😊 Te saludamos de *La Casa del Buñuelo*. Te recordamos amablemente que tienes un saldo pendiente de *$${owedAmount.toLocaleString('es-CO')} COP*. ¡Quedamos atentos, muchas gracias! 🍩`;
+            window.open(`https://api.whatsapp.com/send?phone=${fullPhone}&text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function updateClientsSummary() {
+            const totalSold = clientSales.reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+            const totalPaid = clientSales.filter(s => s.paid).reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+            const totalOwed = totalSold - totalPaid;
+
+            const soldEl = document.getElementById('clients-total-sold');
+            const paidEl = document.getElementById('clients-total-paid');
+            const owedEl = document.getElementById('clients-total-owed');
+            if (soldEl) soldEl.innerText = `$${totalSold.toLocaleString('es-CO')}`;
+            if (paidEl) paidEl.innerText = `$${totalPaid.toLocaleString('es-CO')}`;
+            if (owedEl) owedEl.innerText = `$${totalOwed.toLocaleString('es-CO')}`;
+
+            const datalist = document.getElementById('known-clients-list');
+            if (datalist) {
+                const uniqueNames = [...new Set(clientSales.map(s => s.clientName.trim()).filter(Boolean))];
+                datalist.innerHTML = uniqueNames.map(n => `<option value="${escapeHtml(n)}">`).join('');
+            }
+        }
+
+        function renderClientSalesList() {
+            updateClientsSummary();
+            const list = document.getElementById('admin-clients-list');
+            if (!list) return;
+
+            const q = (document.getElementById('client-sales-search')?.value || '').toLowerCase().trim();
+            const filterMode = document.getElementById('client-sales-filter')?.value || 'all';
+
+            const grouped = {};
+            clientSales.forEach(s => {
+                const key = s.clientName.trim().toLowerCase();
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        normKey: key,
+                        displayName: s.clientName.trim(),
+                        phone: s.clientPhone || '',
+                        totalSold: 0,
+                        totalPaid: 0,
+                        totalOwed: 0,
+                        sales: []
+                    };
+                }
+                if (!grouped[key].phone && s.clientPhone) grouped[key].phone = s.clientPhone;
+                const amt = Number(s.amount) || 0;
+                grouped[key].totalSold += amt;
+                if (s.paid) grouped[key].totalPaid += amt;
+                else grouped[key].totalOwed += amt;
+                grouped[key].sales.push(s);
+            });
+
+            let clientsArr = Object.values(grouped).filter(c => {
+                if (q && !c.displayName.toLowerCase().includes(q)) return false;
+                if (filterMode === 'owed' && c.totalOwed <= 0) return false;
+                if (filterMode === 'paid' && c.totalOwed > 0) return false;
+                return true;
+            });
+
+            // Show debtors first, then highest total sold
+            clientsArr.sort((a, b) => (b.totalOwed - a.totalOwed) || (b.totalSold - a.totalSold));
+
+            if (clientsArr.length === 0) {
+                list.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">No hay ventas por cliente registradas en este filtro.</div>`;
+                return;
+            }
+
+            list.innerHTML = clientsArr.map(c => {
+                const owes = c.totalOwed > 0;
+                const badge = owes
+                    ? `<span class="text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full">⏳ Debe $${c.totalOwed.toLocaleString('es-CO')}</span>`
+                    : `<span class="text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full">✅ Al día</span>`;
+
+                const safeKey = escapeHtml(c.normKey).replace(/'/g, "\\'");
+                const safeName = escapeHtml(c.displayName).replace(/'/g, "\\'");
+                const safePhone = escapeHtml(c.phone).replace(/'/g, "\\'");
+
+                const salesRows = c.sales.map(s => `
+                    <div class="flex items-center justify-between gap-2 py-1.5 border-t border-slate-100 text-[11px]">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold text-slate-800 truncate">${escapeHtml(s.detail)}</p>
+                            <p class="text-[9px] text-slate-400">${escapeHtml(s.date)} • $${Number(s.amount).toLocaleString('es-CO')}</p>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="toggleSalePaid(${s.id})" class="text-[9px] font-extrabold px-2 py-1 rounded-lg border transition ${s.paid ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-amber-50' : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-emerald-50'}">
+                                ${s.paid ? '✅ Pagó' : '⏳ Debe (Marcar Pagado)'}
+                            </button>
+                            <button onclick="deleteClientSale(${s.id})" class="text-[10px] text-slate-400 hover:text-rose-600 p-1" title="Eliminar venta">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="bg-white border ${owes ? 'border-rose-300' : 'border-slate-200'} rounded-2xl p-3 shadow-xs space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h5 class="text-xs font-extrabold text-slate-900">${escapeHtml(c.displayName)}</h5>
+                                <p class="text-[10px] text-slate-500">
+                                    Comprado: <b>$${c.totalSold.toLocaleString('es-CO')}</b> • Pagado: <b class="text-emerald-700">$${c.totalPaid.toLocaleString('es-CO')}</b>
+                                </p>
+                            </div>
+                            ${badge}
+                        </div>
+
+                        ${owes ? `
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="settleClientDebt('${safeKey}')" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition">
+                                    ✅ Marcar Todo Pagado
+                                </button>
+                                ${c.phone ? `
+                                    <button onclick="sendClientDebtWhatsApp('${safePhone}', '${safeName}', ${c.totalOwed})" class="py-1.5 px-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-brand-950 text-[10px] font-bold flex items-center gap-1 transition">
+                                        <i class="fa-brands fa-whatsapp text-emerald-600"></i> Cobrar
+                                    </button>
+                                ` : ''}
+                            </div>
+                        ` : ''}
+
+                        <div class="space-y-0.5">
+                            ${salesRows}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         // Toast Feedback
         function showToast(title, desc) {
             const toast = document.getElementById('toast');
@@ -1766,6 +3005,150 @@
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
+        }
+
+        // --- PWA Installation Modal & Handlers ---
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const nativeBtn = document.getElementById('native-install-btn');
+            if (nativeBtn) nativeBtn.classList.remove('hidden');
+            const bannerBtn = document.getElementById('banner-install-btn');
+            if (bannerBtn) bannerBtn.innerText = 'Instalar App';
+        });
+
+        function openInstallModal() {
+            const modal = document.getElementById('install-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+
+            const notice = document.getElementById('install-env-notice');
+            if (notice) {
+                const ua = navigator.userAgent || '';
+                const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+                const isInApp = /WhatsApp|FBAN|FBAV|Instagram|Line/i.test(ua);
+
+                if (isStandalone) {
+                    notice.className = "p-2.5 rounded-xl text-[11px] font-semibold leading-snug bg-emerald-50 border border-emerald-200 text-emerald-900";
+                    notice.innerHTML = "✅ ¡Ya estás usando la App instalada en tu pantalla de inicio!";
+                    notice.classList.remove('hidden');
+                } else if (isInApp) {
+                    notice.className = "p-2.5 rounded-xl text-[11px] font-semibold leading-snug bg-rose-50 border border-rose-200 text-rose-900";
+                    notice.innerHTML = "⚠️ Estás abriendo la página dentro de WhatsApp o una red social. Para poder descargarla, toca los 3 puntos (⋮) arriba y elige <b>Abrir en Chrome / Safari</b>.";
+                    notice.classList.remove('hidden');
+                } else {
+                    notice.classList.add('hidden');
+                }
+            }
+
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+            const isAndroid = /Android/i.test(ua);
+            if (isIOS) {
+                switchInstallTab('ios');
+            } else if (isAndroid) {
+                switchInstallTab('android');
+            } else {
+                switchInstallTab('pc');
+            }
+        }
+
+        function closeInstallModal() {
+            const modal = document.getElementById('install-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function switchInstallTab(os) {
+            const tabs = {
+                android: { btn: 'tab-btn-android', guide: 'install-guide-android', activeClass: 'py-1.5 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 bg-white text-emerald-800 shadow-xs' },
+                ios: { btn: 'tab-btn-ios', guide: 'install-guide-ios', activeClass: 'py-1.5 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 bg-white text-slate-900 shadow-xs' },
+                pc: { btn: 'tab-btn-pc', guide: 'install-guide-pc', activeClass: 'py-1.5 rounded-xl text-[11px] font-extrabold transition flex items-center justify-center gap-1 bg-white text-brand-950 shadow-xs' }
+            };
+            const inactiveClass = 'py-1.5 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1 text-slate-600 hover:text-slate-900';
+
+            Object.keys(tabs).forEach(key => {
+                const cfg = tabs[key];
+                const btnEl = document.getElementById(cfg.btn);
+                const guideEl = document.getElementById(cfg.guide);
+                if (key === os) {
+                    if (btnEl) btnEl.className = cfg.activeClass;
+                    if (guideEl) guideEl.classList.remove('hidden');
+                } else {
+                    if (btnEl) btnEl.className = inactiveClass;
+                    if (guideEl) guideEl.classList.add('hidden');
+                }
+            });
+        }
+
+        function triggerNativeInstall() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        showToast("¡Gracias!", "App instalada con éxito en tu celular.");
+                        closeInstallModal();
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                alert('Sigue los sencillos pasos que ves en pantalla para agregar el ícono a tu celular.');
+            }
+        }
+
+        // --- QR Code Modal & Handlers ---
+        let qrcodeInstance = null;
+        function openQRModal() {
+            const modal = document.getElementById('qr-modal');
+            if (modal) modal.classList.remove('hidden');
+
+            const currentUrl = window.location.href;
+            const urlText = document.getElementById('qr-url-text');
+            if (urlText) urlText.innerText = currentUrl;
+
+            const qrContainer = document.getElementById('qrcode-container');
+            if (qrContainer && typeof QRCode !== 'undefined') {
+                qrContainer.innerHTML = '';
+                try {
+                    qrcodeInstance = new QRCode(qrContainer, {
+                        text: currentUrl,
+                        width: 176,
+                        height: 176,
+                        colorDark: "#451a03",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } catch(e) {}
+            }
+        }
+
+        function closeQRModal() {
+            const modal = document.getElementById('qr-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function copyAppUrl() {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => {
+                const btnText = document.getElementById('copy-btn-text');
+                if (btnText) {
+                    btnText.innerText = "¡Enlace Copiado!";
+                    setTimeout(() => { btnText.innerText = "Copiar Enlace de la App"; }, 2000);
+                }
+                showToast("Copiado", "Enlace listo para compartir.");
+            }).catch(() => {
+                prompt("Copia este enlace para compartir:", url);
+            });
+        }
+
+        function openDirectWhatsAppChat() {
+            const cleanPhone = VENDOR_WHATSAPP.replace(/\D/g, '');
+            const msg = "¡Hola! Quisiera información y hacer un pedido en La Casa del Buñuelo.";
+            const waUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
         }
 
         // Init
