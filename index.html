@@ -1023,29 +1023,75 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-2">
                             <div>
-                                <h4 class="font-extrabold text-xs text-slate-900">Ventas por Cliente</h4>
-                                <p class="text-[10px] text-slate-500">Controla cuánto vendiste y quién te debe o pagó.</p>
+                                <h4 class="font-extrabold text-xs text-slate-900">Clientes, Fiados y Estado de Cuenta</h4>
+                                <p class="text-[10px] text-slate-500">Crea clientes, acumula fiados, registra abonos y revisa su histórico.</p>
                             </div>
-                            <button onclick="toggleClientSaleForm()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs transition active:scale-95">
-                                <i class="fa-solid fa-plus text-[9px]"></i>
-                                <span>Venta</span>
-                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="toggleCreateClientForm()" class="bg-brand-800 hover:bg-brand-900 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs transition active:scale-95">
+                                    <i class="fa-solid fa-user-plus text-[9px]"></i>
+                                    <span>Cliente</span>
+                                </button>
+                                <button onclick="toggleClientSaleForm()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs transition active:scale-95">
+                                    <i class="fa-solid fa-plus text-[9px]"></i>
+                                    <span>Fiado/Venta</span>
+                                </button>
+                            </div>
                         </div>
 
-                        <!-- Form: Registrar Venta por Cliente -->
-                        <div id="admin-new-sale-box" class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 space-y-2">
+                        <!-- Form 1: Crear Nuevo Cliente -->
+                        <div id="admin-new-client-box" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-2">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-black text-emerald-950">👤 Registrar Venta a Cliente</span>
-                                <button onclick="toggleClientSaleForm()" class="text-xs text-slate-400 hover:text-slate-600">&times;</button>
+                                <span class="text-xs font-black text-brand-950">🧑‍💼 Crear Nuevo Cliente</span>
+                                <button onclick="toggleCreateClientForm()" class="text-xs text-slate-400 hover:text-slate-600">&times;</button>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2 text-xs">
                                 <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Nombre Completo *</label>
+                                    <input type="text" id="new-client-name" placeholder="Ej: Doña Martha" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Celular WhatsApp (Opc.)</label>
+                                    <input type="tel" id="new-client-phone" placeholder="Ej: 3101234567" maxlength="10" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Barrio / Dirección (Opc.)</label>
+                                    <input type="text" id="new-client-address" placeholder="Ej: Villa Gladis" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Nota (Opc.)</label>
+                                    <input type="text" id="new-client-notes" placeholder="Ej: Pide cada sábado" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            </div>
+
+                            <button onclick="createClientProfile()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-black shadow-xs transition active:scale-95">
+                                Guardar Cliente
+                            </button>
+                        </div>
+
+                        <!-- Form 2: Registrar Venta / Fiado a Cliente -->
+                        <div id="admin-new-sale-box" class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-emerald-950">🛒 Registrar Venta o Fiado</span>
+                                <button onclick="toggleClientSaleForm()" class="text-xs text-slate-400 hover:text-slate-600">&times;</button>
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Cliente *</label>
+                                <select id="sale-client-select" onchange="handleSaleClientSelectChange()" class="w-full text-xs font-bold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="__new__">➕ Escribir un cliente nuevo...</option>
+                                </select>
+                            </div>
+
+                            <div id="sale-new-client-fields" class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
                                     <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Nombre del Cliente *</label>
-                                    <input type="text" id="sale-client-name" list="known-clients-list" placeholder="Ej: Doña Martha" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
-                                    <datalist id="known-clients-list"></datalist>
+                                    <input type="text" id="sale-client-name" placeholder="Ej: Doña Martha" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                                 <div>
                                     <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Celular WhatsApp (Opc.)</label>
@@ -1071,27 +1117,59 @@
 
                             <div class="grid grid-cols-2 gap-2 text-xs pt-0.5">
                                 <label class="cursor-pointer">
-                                    <input type="radio" name="sale_paid_status" value="paid" checked class="peer sr-only">
-                                    <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-100 peer-checked:text-emerald-950 text-center font-bold">
-                                        ✅ Ya me pagó
+                                    <input type="radio" name="sale_paid_status" value="owed" checked class="peer sr-only">
+                                    <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-rose-600 peer-checked:bg-rose-100 peer-checked:text-rose-950 text-center font-bold">
+                                        ⏳ Fiado (A su cuenta)
                                     </div>
                                 </label>
                                 <label class="cursor-pointer">
-                                    <input type="radio" name="sale_paid_status" value="owed" class="peer sr-only">
-                                    <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-rose-600 peer-checked:bg-rose-100 peer-checked:text-rose-950 text-center font-bold">
-                                        ⏳ Me debe (Fiado)
+                                    <input type="radio" name="sale_paid_status" value="paid" class="peer sr-only">
+                                    <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-100 peer-checked:text-emerald-950 text-center font-bold">
+                                        ✅ Ya me pagó
                                     </div>
                                 </label>
                             </div>
 
                             <button onclick="addClientSale()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition active:scale-95">
-                                Registrar Venta
+                                Guardar Movimiento
+                            </button>
+                        </div>
+
+                        <!-- Form 3: Registrar Abono / Pago de Cuenta -->
+                        <div id="admin-new-payment-box" class="hidden bg-blue-50/80 border border-blue-200 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-black text-blue-950 block">💵 Registrar Abono o Pago</span>
+                                    <span id="payment-client-label" class="text-[10px] font-bold text-blue-800">Cliente</span>
+                                </div>
+                                <button onclick="closeClientPaymentForm()" class="text-xs text-slate-400 hover:text-slate-600">&times;</button>
+                            </div>
+                            <input type="hidden" id="payment-client-id">
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Valor que abona (COP) *</label>
+                                    <input type="number" id="payment-amount" min="1" step="100" class="w-full text-xs font-black bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Fecha *</label>
+                                    <input type="date" id="payment-date" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Medio / Nota</label>
+                                <input type="text" id="payment-note" placeholder="Ej: Abono en Nequi / Efectivo" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <button onclick="submitClientPayment()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-xs transition active:scale-95">
+                                Confirmar Abono / Pago
                             </button>
                         </div>
 
                         <!-- Filter & Search -->
                         <div class="flex items-center gap-1.5">
-                            <input type="text" id="client-sales-search" oninput="renderClientSalesList()" placeholder="Buscar cliente..." class="flex-1 bg-slate-100 text-xs px-3 py-1.5 rounded-xl outline-none focus:bg-white focus:ring-1 focus:ring-emerald-500 border border-transparent focus:border-emerald-300">
+                            <input type="text" id="client-sales-search" oninput="renderClientSalesList()" placeholder="Buscar cliente por nombre o barrio..." class="flex-1 bg-slate-100 text-xs px-3 py-1.5 rounded-xl outline-none focus:bg-white focus:ring-1 focus:ring-emerald-500 border border-transparent focus:border-emerald-300">
                             <select id="client-sales-filter" onchange="renderClientSalesList()" class="bg-slate-100 text-[11px] font-bold px-2 py-1.5 rounded-xl outline-none">
                                 <option value="all">Todos</option>
                                 <option value="owed">⏳ Me deben</option>
@@ -2578,18 +2656,114 @@
             if (savedExp) expenses = JSON.parse(savedExp);
         } catch (e) { expenses = []; }
 
+        let clients = [];
+        try {
+            const savedClients = localStorage.getItem('casa_bunuelo_clients');
+            if (savedClients) clients = JSON.parse(savedClients);
+        } catch (e) { clients = []; }
+
         let clientSales = [];
         try {
             const savedSales = localStorage.getItem('casa_bunuelo_client_sales');
             if (savedSales) clientSales = JSON.parse(savedSales);
         } catch (e) { clientSales = []; }
 
+        let expandedClientHistories = {};
+
         function saveExpenses() {
             safeStorageSet('casa_bunuelo_expenses', JSON.stringify(expenses));
         }
 
+        function saveClients() {
+            safeStorageSet('casa_bunuelo_clients', JSON.stringify(clients));
+        }
+
         function saveClientSales() {
             safeStorageSet('casa_bunuelo_client_sales', JSON.stringify(clientSales));
+        }
+
+        // Ensure any historical sales without a client profile get linked to a client profile
+        function migrateClientsAndMovements() {
+            let clientsChanged = false;
+            let salesChanged = false;
+            clientSales.forEach(m => {
+                if (!m.type) { m.type = 'sale'; salesChanged = true; }
+                const norm = String(m.clientName || '').trim().toLowerCase();
+                if (!norm) return;
+                let c = clients.find(x => (m.clientId && x.id === m.clientId) || x.name.trim().toLowerCase() === norm);
+                if (!c) {
+                    c = {
+                        id: Date.now() + Math.floor(Math.random() * 10000),
+                        name: m.clientName.trim(),
+                        phone: m.clientPhone || '',
+                        address: '',
+                        notes: '',
+                        createdAt: m.createdAt || new Date().toISOString()
+                    };
+                    clients.push(c);
+                    clientsChanged = true;
+                } else if (!c.phone && m.clientPhone) {
+                    c.phone = m.clientPhone;
+                    clientsChanged = true;
+                }
+                if (m.clientId !== c.id) {
+                    m.clientId = c.id;
+                    salesChanged = true;
+                }
+            });
+            if (clientsChanged) saveClients();
+            if (salesChanged) saveClientSales();
+        }
+        migrateClientsAndMovements();
+
+        function computeClientLedger(clientId) {
+            const movs = clientSales
+                .filter(m => m.clientId === clientId)
+                .slice()
+                .sort((a, b) => {
+                    const da = String(a.date || '');
+                    const db = String(b.date || '');
+                    if (da !== db) return da.localeCompare(db);
+                    return (Number(a.id) || 0) - (Number(b.id) || 0);
+                });
+
+            let totalPurchased = 0;
+            let totalPaid = 0;
+            let runningDebt = 0;
+            let fiaoCount = 0;
+
+            const timeline = movs.map(m => {
+                const amt = Number(m.amount) || 0;
+                if (m.type === 'payment') {
+                    totalPaid += amt;
+                    runningDebt = Math.max(0, runningDebt - amt);
+                } else {
+                    totalPurchased += amt;
+                    if (m.paid) {
+                        totalPaid += amt;
+                    } else {
+                        fiaoCount++;
+                        runningDebt += amt;
+                    }
+                }
+                return { ...m, runningDebtAfter: runningDebt };
+            });
+
+            const totalOwed = Math.max(0, totalPurchased - totalPaid);
+            return { totalPurchased, totalPaid, totalOwed, fiaoCount, timeline };
+        }
+
+        function computeGlobalPortfolioTotals() {
+            let totalSold = 0;
+            let totalPaid = 0;
+            let totalOwed = 0;
+            clients.forEach(c => {
+                const l = computeClientLedger(c.id);
+                totalSold += l.totalPurchased;
+                totalPaid += l.totalPaid;
+                totalOwed += l.totalOwed;
+            });
+            return { totalSold, totalPaid, totalOwed };
         }
 
         function initAccountingDefaults() {
@@ -2598,6 +2772,8 @@
             if (expDate && !expDate.value) expDate.value = today;
             const saleDate = document.getElementById('sale-date');
             if (saleDate && !saleDate.value) saleDate.value = today;
+            const payDate = document.getElementById('payment-date');
+            if (payDate && !payDate.value) payDate.value = today;
         }
 
         function toggleExpenseForm() {
@@ -2605,9 +2781,74 @@
             if (box) box.classList.toggle('hidden');
         }
 
+        function toggleCreateClientForm() {
+            const box = document.getElementById('admin-new-client-box');
+            if (box) {
+                box.classList.toggle('hidden');
+                if (!box.classList.contains('hidden')) {
+                    document.getElementById('new-client-name')?.focus();
+                }
+            }
+        }
+
         function toggleClientSaleForm() {
             const box = document.getElementById('admin-new-sale-box');
             if (box) box.classList.toggle('hidden');
+        }
+
+        function handleSaleClientSelectChange() {
+            const sel = document.getElementById('sale-client-select');
+            const newFields = document.getElementById('sale-new-client-fields');
+            if (!sel || !newFields) return;
+            if (sel.value === '__new__') {
+                newFields.classList.remove('hidden');
+            } else {
+                newFields.classList.add('hidden');
+            }
+        }
+
+        function createClientProfile() {
+            const name = document.getElementById('new-client-name').value.trim();
+            const phone = document.getElementById('new-client-phone').value.trim();
+            const address = document.getElementById('new-client-address').value.trim();
+            const notes = document.getElementById('new-client-notes').value.trim();
+
+            if (!name) {
+                alert('Escribe el nombre del cliente.');
+                document.getElementById('new-client-name').focus();
+                return;
+            }
+
+            const existing = clients.find(c => c.name.trim().toLowerCase() === name.toLowerCase());
+            if (existing) {
+                alert(`Ya existe un cliente llamado "${existing.name}". Búscalo en la lista o usa otro nombre.`);
+                return;
+            }
+
+            const newClient = {
+                id: Date.now(),
+                name: name,
+                phone: phone,
+                address: address,
+                notes: notes,
+                createdAt: new Date().toISOString()
+            };
+            clients.unshift(newClient);
+            saveClients();
+            renderClientSalesList();
+
+            document.getElementById('new-client-name').value = '';
+            document.getElementById('new-client-phone').value = '';
+            document.getElementById('new-client-address').value = '';
+            document.getElementById('new-client-notes').value = '';
+            toggleCreateClientForm();
+
+            const sel = document.getElementById('sale-client-select');
+            if (sel) {
+                sel.value = String(newClient.id);
+                handleSaleClientSelectChange();
+            }
+            showToast("Cliente Creado", `${name} agregado al directorio`);
         }
 
         function addExpense() {
@@ -2659,7 +2900,8 @@
         }
 
         function updateAccountingSummary() {
-            const totalIncome = clientSales.filter(s => s.paid).reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+            const portfolio = computeGlobalPortfolioTotals();
+            const totalIncome = portfolio.totalPaid;
             const totalExp = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
             const balance = totalIncome - totalExp;
 
@@ -2721,13 +2963,14 @@
         }
 
         function copyAccountingSummary() {
-            const totalIncome = clientSales.filter(s => s.paid).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-            const totalOwed = clientSales.filter(s => !s.paid).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+            const portfolio = computeGlobalPortfolioTotals();
+            const totalIncome = portfolio.totalPaid;
+            const totalOwed = portfolio.totalOwed;
             const totalExp = expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
             const balance = totalIncome - totalExp;
 
             let text = `📊 *CONTABILIDAD - LA CASA DEL BUÑUELO* (${getTodayISO()})\n`;
-            text += `✅ Ventas cobradas: $${totalIncome.toLocaleString('es-CO')}\n`;
+            text += `✅ Ventas y abonos cobrados: $${totalIncome.toLocaleString('es-CO')}\n`;
             text += `⏳ Por cobrar (fiado): $${totalOwed.toLocaleString('es-CO')}\n`;
             text += `🧾 Gastos (facturas): $${totalExp.toLocaleString('es-CO')}\n`;
             text += `💰 Balance neto: ${balance < 0 ? '-' : ''}$${Math.abs(balance).toLocaleString('es-CO')}\n`;
@@ -2745,7 +2988,11 @@
                 rows.push(['GASTO', e.date, e.invoiceNumber + ' - ' + e.supplier, e.category, e.description, 'Pagado', -Math.abs(Number(e.amount) || 0)]);
             });
             clientSales.forEach(s => {
-                rows.push(['VENTA', s.date, s.clientName, s.clientPhone || '', s.detail, s.paid ? 'Pagado' : 'Debe', Number(s.amount) || 0]);
+                if (s.type === 'payment') {
+                    rows.push(['ABONO', s.date, s.clientName, s.clientPhone || '', s.detail || 'Abono a cuenta', 'Cobrado', Number(s.amount) || 0]);
+                } else {
+                    rows.push(['VENTA', s.date, s.clientName, s.clientPhone || '', s.detail, s.paid ? 'Pagado' : 'Fiado', Number(s.amount) || 0]);
+                }
             });
             const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
             const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
@@ -2761,19 +3008,46 @@
         }
 
         function addClientSale() {
-            const clientName = document.getElementById('sale-client-name').value.trim();
-            const clientPhone = document.getElementById('sale-client-phone').value.trim();
+            const sel = document.getElementById('sale-client-select');
+            const selectedVal = sel ? sel.value : '__new__';
+            let client = null;
+
+            if (selectedVal && selectedVal !== '__new__') {
+                client = clients.find(c => String(c.id) === String(selectedVal));
+            }
+
+            if (!client) {
+                const clientName = document.getElementById('sale-client-name').value.trim();
+                const clientPhone = document.getElementById('sale-client-phone').value.trim();
+                if (!clientName) {
+                    alert('Selecciona un cliente o escribe el nombre del cliente nuevo.');
+                    document.getElementById('sale-client-name').focus();
+                    return;
+                }
+                client = clients.find(c => c.name.trim().toLowerCase() === clientName.toLowerCase());
+                if (!client) {
+                    client = {
+                        id: Date.now(),
+                        name: clientName,
+                        phone: clientPhone,
+                        address: '',
+                        notes: '',
+                        createdAt: new Date().toISOString()
+                    };
+                    clients.unshift(client);
+                    saveClients();
+                } else if (!client.phone && clientPhone) {
+                    client.phone = clientPhone;
+                    saveClients();
+                }
+            }
+
             const detail = document.getElementById('sale-detail').value.trim();
             const amount = parseInt(document.getElementById('sale-amount').value, 10);
             const date = document.getElementById('sale-date').value || getTodayISO();
             const statusRadio = document.querySelector('input[name="sale_paid_status"]:checked');
-            const paid = statusRadio ? statusRadio.value === 'paid' : true;
+            const paid = statusRadio ? statusRadio.value === 'paid' : false;
 
-            if (!clientName) {
-                alert('Escribe el nombre del cliente.');
-                document.getElementById('sale-client-name').focus();
-                return;
-            }
             if (!detail) {
                 alert('Escribe qué compró el cliente.');
                 document.getElementById('sale-detail').focus();
@@ -2785,11 +3059,13 @@
                 return;
             }
 
-            clientSales.unshift({
-                id: Date.now(),
+            clientSales.push({
+                id: Date.now() + 1,
+                type: 'sale',
+                clientId: client.id,
+                clientName: client.name,
+                clientPhone: client.phone || '',
                 date: date,
-                clientName: clientName,
-                clientPhone: clientPhone,
                 detail: detail,
                 amount: amount,
                 paid: paid,
@@ -2797,6 +3073,7 @@
             });
 
             saveClientSales();
+            expandedClientHistories[client.id] = true;
             renderClientSalesList();
             updateAccountingSummary();
 
@@ -2804,71 +3081,196 @@
             document.getElementById('sale-client-phone').value = '';
             document.getElementById('sale-detail').value = '';
             document.getElementById('sale-amount').value = '';
-            showToast(paid ? "Venta Pagada" : "Fiado Registrado", `${clientName} • $${amount.toLocaleString('es-CO')}`);
+            showToast(paid ? "Venta Pagada" : "Fiado Sumado a Cuenta", `${client.name} • $${amount.toLocaleString('es-CO')}`);
         }
 
-        function toggleSalePaid(id) {
-            const sale = clientSales.find(s => s.id === id);
-            if (!sale) return;
-            sale.paid = !sale.paid;
-            saveClientSales();
-            renderClientSalesList();
-            updateAccountingSummary();
-            showToast(sale.paid ? "✅ Marcado Pagado" : "⏳ Marcado Debe", sale.clientName);
+        function openSaleForClient(clientId) {
+            const box = document.getElementById('admin-new-sale-box');
+            const sel = document.getElementById('sale-client-select');
+            if (box) box.classList.remove('hidden');
+            if (sel) {
+                sel.value = String(clientId);
+                handleSaleClientSelectChange();
+            }
+            const owedRadio = document.querySelector('input[name="sale_paid_status"][value="owed"]');
+            if (owedRadio) owedRadio.checked = true;
+            box?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            document.getElementById('sale-detail')?.focus();
         }
 
-        function settleClientDebt(normName) {
-            let changed = 0;
-            clientSales.forEach(s => {
-                if (s.clientName.trim().toLowerCase() === normName && !s.paid) {
-                    s.paid = true;
-                    changed++;
-                }
-            });
-            if (changed > 0) {
-                saveClientSales();
-                renderClientSalesList();
-                updateAccountingSummary();
-                showToast("Cuenta Saldada", "Todas las compras del cliente pasaron a Pagado.");
+        function openClientPaymentForm(clientId) {
+            const c = clients.find(x => x.id === clientId);
+            if (!c) return;
+            const ledger = computeClientLedger(clientId);
+            const payBox = document.getElementById('admin-new-payment-box');
+            document.getElementById('payment-client-id').value = String(clientId);
+            document.getElementById('payment-client-label').innerText = `${c.name} • Saldo pendiente: $${ledger.totalOwed.toLocaleString('es-CO')}`;
+            document.getElementById('payment-amount').value = ledger.totalOwed > 0 ? ledger.totalOwed : '';
+            document.getElementById('payment-date').value = getTodayISO();
+            document.getElementById('payment-note').value = 'Abono / Pago de cuenta';
+            if (payBox) {
+                payBox.classList.remove('hidden');
+                payBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
         }
 
-        function deleteClientSale(id) {
-            if (!confirm('¿Eliminar este registro de venta?')) return;
-            clientSales = clientSales.filter(s => s.id !== id);
+        function closeClientPaymentForm() {
+            const payBox = document.getElementById('admin-new-payment-box');
+            if (payBox) payBox.classList.add('hidden');
+        }
+
+        function submitClientPayment() {
+            const clientId = parseInt(document.getElementById('payment-client-id').value, 10);
+            const c = clients.find(x => x.id === clientId);
+            if (!c) return;
+            const amount = parseInt(document.getElementById('payment-amount').value, 10);
+            const date = document.getElementById('payment-date').value || getTodayISO();
+            const note = document.getElementById('payment-note').value.trim() || 'Abono a cuenta';
+
+            if (isNaN(amount) || amount <= 0) {
+                alert('Ingresa el valor del abono o pago (mayor a 0).');
+                document.getElementById('payment-amount').focus();
+                return;
+            }
+
+            clientSales.push({
+                id: Date.now(),
+                type: 'payment',
+                clientId: c.id,
+                clientName: c.name,
+                clientPhone: c.phone || '',
+                date: date,
+                detail: note,
+                amount: amount,
+                paid: true,
+                createdAt: new Date().toISOString()
+            });
+
+            saveClientSales();
+            expandedClientHistories[c.id] = true;
+            closeClientPaymentForm();
+            renderClientSalesList();
+            updateAccountingSummary();
+            showToast("Abono Registrado", `${c.name} abonó $${amount.toLocaleString('es-CO')}`);
+        }
+
+        function settleClientDebt(clientId) {
+            const c = clients.find(x => x.id === clientId);
+            if (!c) return;
+            const ledger = computeClientLedger(clientId);
+            if (ledger.totalOwed <= 0) return;
+
+            clientSales.push({
+                id: Date.now(),
+                type: 'payment',
+                clientId: c.id,
+                clientName: c.name,
+                clientPhone: c.phone || '',
+                date: getTodayISO(),
+                detail: 'Pago total de cuenta pendiente',
+                amount: ledger.totalOwed,
+                paid: true,
+                createdAt: new Date().toISOString()
+            });
+            saveClientSales();
+            expandedClientHistories[c.id] = true;
+            renderClientSalesList();
+            updateAccountingSummary();
+            showToast("Cuenta Saldada", `${c.name} quedó al día ($0 deuda)`);
+        }
+
+        function deleteClientMovement(movId) {
+            if (!confirm('¿Eliminar este movimiento del histórico del cliente?')) return;
+            clientSales = clientSales.filter(m => m.id !== movId);
             saveClientSales();
             renderClientSalesList();
             updateAccountingSummary();
-            showToast("Eliminado", "Venta removida.");
+            showToast("Eliminado", "Movimiento removido del histórico.");
         }
 
-        function sendClientDebtWhatsApp(phone, name, owedAmount) {
-            const clean = String(phone || '').replace(/\D/g, '');
+        function deleteClientProfile(clientId) {
+            const c = clients.find(x => x.id === clientId);
+            if (!c) return;
+            if (!confirm(`¿Eliminar a "${c.name}" y todo su histórico de compras/abonos?`)) return;
+            clients = clients.filter(x => x.id !== clientId);
+            clientSales = clientSales.filter(m => m.clientId !== clientId);
+            saveClients();
+            saveClientSales();
+            renderClientSalesList();
+            updateAccountingSummary();
+            showToast("Cliente Eliminado", c.name);
+        }
+
+        function toggleClientHistory(clientId) {
+            expandedClientHistories[clientId] = !expandedClientHistories[clientId];
+            renderClientSalesList();
+        }
+
+        function copyClientStatement(clientId) {
+            const c = clients.find(x => x.id === clientId);
+            if (!c) return;
+            const ledger = computeClientLedger(clientId);
+            let txt = `📋 *ESTADO DE CUENTA - LA CASA DEL BUÑUELO*\n`;
+            txt += `👤 Cliente: *${c.name}*\n`;
+            txt += `═══════════════════════\n`;
+            ledger.timeline.forEach(m => {
+                if (m.type === 'payment') {
+                    txt += `• ${m.date} | 💵 Abono (${m.detail}): -$${Number(m.amount).toLocaleString('es-CO')} → Saldo: $${m.runningDebtAfter.toLocaleString('es-CO')}\n`;
+                } else if (m.paid) {
+                    txt += `• ${m.date} | ✅ Compra pagada (${m.detail}): $${Number(m.amount).toLocaleString('es-CO')}\n`;
+                } else {
+                    txt += `• ${m.date} | ⏳ Fiado (${m.detail}): +$${Number(m.amount).toLocaleString('es-CO')} → Saldo: $${m.runningDebtAfter.toLocaleString('es-CO')}\n`;
+                }
+            });
+            txt += `═══════════════════════\n`;
+            txt += `🛒 Total comprado: $${ledger.totalPurchased.toLocaleString('es-CO')}\n`;
+            txt += `✅ Total pagado/abonado: $${ledger.totalPaid.toLocaleString('es-CO')}\n`;
+            txt += `⏳ *SALDO PENDIENTE:* $${ledger.totalOwed.toLocaleString('es-CO')} COP`;
+
+            navigator.clipboard.writeText(txt).then(() => {
+                showToast("Estado Copiado", `Histórico de ${c.name} copiado.`);
+            }).catch(() => {
+                prompt("Copia el estado de cuenta:", txt);
+            });
+        }
+
+        function sendClientDebtWhatsApp(clientId) {
+            const c = clients.find(x => x.id === clientId);
+            if (!c) return;
+            const clean = String(c.phone || '').replace(/\D/g, '');
             if (!clean) {
                 alert('Este cliente no tiene celular guardado.');
                 return;
             }
+            const ledger = computeClientLedger(clientId);
             const fullPhone = clean.length === 10 ? `57${clean}` : clean;
-            const msg = `¡Hola ${name}! 😊 Te saludamos de *La Casa del Buñuelo*. Te recordamos amablemente que tienes un saldo pendiente de *$${owedAmount.toLocaleString('es-CO')} COP*. ¡Quedamos atentos, muchas gracias! 🍩`;
+            const msg = `¡Hola ${c.name}! 😊 Te saludamos de *La Casa del Buñuelo*. Te compartimos tu saldo pendiente actual: *$${ledger.totalOwed.toLocaleString('es-CO')} COP* (Total comprado: $${ledger.totalPurchased.toLocaleString('es-CO')} / Abonado: $${ledger.totalPaid.toLocaleString('es-CO')}). ¡Quedamos atentos, muchas gracias! 🍩`;
             window.open(`https://api.whatsapp.com/send?phone=${fullPhone}&text=${encodeURIComponent(msg)}`, '_blank');
         }
 
         function updateClientsSummary() {
-            const totalSold = clientSales.reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
-            const totalPaid = clientSales.filter(s => s.paid).reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
-            const totalOwed = totalSold - totalPaid;
-
+            const portfolio = computeGlobalPortfolioTotals();
             const soldEl = document.getElementById('clients-total-sold');
             const paidEl = document.getElementById('clients-total-paid');
             const owedEl = document.getElementById('clients-total-owed');
-            if (soldEl) soldEl.innerText = `$${totalSold.toLocaleString('es-CO')}`;
-            if (paidEl) paidEl.innerText = `$${totalPaid.toLocaleString('es-CO')}`;
-            if (owedEl) owedEl.innerText = `$${totalOwed.toLocaleString('es-CO')}`;
+            if (soldEl) soldEl.innerText = `$${portfolio.totalSold.toLocaleString('es-CO')}`;
+            if (paidEl) paidEl.innerText = `$${portfolio.totalPaid.toLocaleString('es-CO')}`;
+            if (owedEl) owedEl.innerText = `$${portfolio.totalOwed.toLocaleString('es-CO')}`;
 
-            const datalist = document.getElementById('known-clients-list');
-            if (datalist) {
-                const uniqueNames = [...new Set(clientSales.map(s => s.clientName.trim()).filter(Boolean))];
-                datalist.innerHTML = uniqueNames.map(n => `<option value="${escapeHtml(n)}">`).join('');
+            const sel = document.getElementById('sale-client-select');
+            if (sel) {
+                const prev = sel.value;
+                const sortedClients = clients.slice().sort((a, b) => a.name.localeCompare(b.name));
+                sel.innerHTML = sortedClients.map(c => `<option value="${c.id}">👤 ${escapeHtml(c.name)}</option>`).join('') +
+                    `<option value="__new__">➕ Escribir un cliente nuevo...</option>`;
+                if (prev && (prev === '__new__' || sortedClients.some(c => String(c.id) === String(prev)))) {
+                    sel.value = prev;
+                } else if (sortedClients.length > 0) {
+                    sel.value = String(sortedClients[0].id);
+                } else {
+                    sel.value = '__new__';
+                }
+                handleSaleClientSelectChange();
             }
         }
 
@@ -2880,98 +3282,123 @@
             const q = (document.getElementById('client-sales-search')?.value || '').toLowerCase().trim();
             const filterMode = document.getElementById('client-sales-filter')?.value || 'all';
 
-            const grouped = {};
-            clientSales.forEach(s => {
-                const key = s.clientName.trim().toLowerCase();
-                if (!grouped[key]) {
-                    grouped[key] = {
-                        normKey: key,
-                        displayName: s.clientName.trim(),
-                        phone: s.clientPhone || '',
-                        totalSold: 0,
-                        totalPaid: 0,
-                        totalOwed: 0,
-                        sales: []
-                    };
+            let rows = clients.map(c => ({
+                client: c,
+                ledger: computeClientLedger(c.id)
+            })).filter(item => {
+                if (q) {
+                    const hay = `${item.client.name} ${item.client.address || ''} ${item.client.notes || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
                 }
-                if (!grouped[key].phone && s.clientPhone) grouped[key].phone = s.clientPhone;
-                const amt = Number(s.amount) || 0;
-                grouped[key].totalSold += amt;
-                if (s.paid) grouped[key].totalPaid += amt;
-                else grouped[key].totalOwed += amt;
-                grouped[key].sales.push(s);
-            });
-
-            let clientsArr = Object.values(grouped).filter(c => {
-                if (q && !c.displayName.toLowerCase().includes(q)) return false;
-                if (filterMode === 'owed' && c.totalOwed <= 0) return false;
-                if (filterMode === 'paid' && c.totalOwed > 0) return false;
+                if (filterMode === 'owed' && item.ledger.totalOwed <= 0) return false;
+                if (filterMode === 'paid' && item.ledger.totalOwed > 0) return false;
                 return true;
             });
 
-            // Show debtors first, then highest total sold
-            clientsArr.sort((a, b) => (b.totalOwed - a.totalOwed) || (b.totalSold - a.totalSold));
+            rows.sort((a, b) => (b.ledger.totalOwed - a.ledger.totalOwed) || (b.ledger.totalPurchased - a.ledger.totalPurchased) || a.client.name.localeCompare(b.client.name));
 
-            if (clientsArr.length === 0) {
-                list.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">No hay ventas por cliente registradas en este filtro.</div>`;
+            if (rows.length === 0) {
+                list.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">No hay clientes registrados. Toca "+ Cliente" para crear uno o "+ Fiado/Venta" para empezar.</div>`;
                 return;
             }
 
-            list.innerHTML = clientsArr.map(c => {
-                const owes = c.totalOwed > 0;
+            list.innerHTML = rows.map(({ client: c, ledger }) => {
+                const owes = ledger.totalOwed > 0;
+                const isExpanded = !!expandedClientHistories[c.id];
                 const badge = owes
-                    ? `<span class="text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full">⏳ Debe $${c.totalOwed.toLocaleString('es-CO')}</span>`
+                    ? `<span class="text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full">⏳ Debe $${ledger.totalOwed.toLocaleString('es-CO')}</span>`
                     : `<span class="text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full">✅ Al día</span>`;
 
-                const safeKey = escapeHtml(c.normKey).replace(/'/g, "\\'");
-                const safeName = escapeHtml(c.displayName).replace(/'/g, "\\'");
-                const safePhone = escapeHtml(c.phone).replace(/'/g, "\\'");
+                const metaParts = [];
+                if (c.phone) metaParts.push(`📱 ${escapeHtml(c.phone)}`);
+                if (c.address) metaParts.push(`📍 ${escapeHtml(c.address)}`);
+                if (c.notes) metaParts.push(`📝 ${escapeHtml(c.notes)}`);
 
-                const salesRows = c.sales.map(s => `
-                    <div class="flex items-center justify-between gap-2 py-1.5 border-t border-slate-100 text-[11px]">
-                        <div class="min-w-0 flex-1">
-                            <p class="font-semibold text-slate-800 truncate">${escapeHtml(s.detail)}</p>
-                            <p class="text-[9px] text-slate-400">${escapeHtml(s.date)} • $${Number(s.amount).toLocaleString('es-CO')}</p>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="toggleSalePaid(${s.id})" class="text-[9px] font-extrabold px-2 py-1 rounded-lg border transition ${s.paid ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-amber-50' : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-emerald-50'}">
-                                ${s.paid ? '✅ Pagó' : '⏳ Debe (Marcar Pagado)'}
-                            </button>
-                            <button onclick="deleteClientSale(${s.id})" class="text-[10px] text-slate-400 hover:text-rose-600 p-1" title="Eliminar venta">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
+                const timelineDesc = ledger.timeline.slice().reverse();
+                const historyHtml = timelineDesc.length === 0
+                    ? `<p class="text-[10px] text-slate-400 py-2 text-center">Sin compras ni abonos registrados aún.</p>`
+                    : timelineDesc.map(m => {
+                        const isPay = m.type === 'payment';
+                        const iconBadge = isPay
+                            ? `<span class="text-[9px] font-black bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded-md">💵 Abono</span>`
+                            : (m.paid
+                                ? `<span class="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-md">✅ Pagado</span>`
+                                : `<span class="text-[9px] font-black bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded-md">⏳ Fiado</span>`);
+                        const amtText = isPay
+                            ? `<span class="font-black text-blue-700">-$${Number(m.amount).toLocaleString('es-CO')}</span>`
+                            : `<span class="font-black ${m.paid ? 'text-emerald-700' : 'text-rose-700'}">${m.paid ? '' : '+'}$${Number(m.amount).toLocaleString('es-CO')}</span>`;
+
+                        return `
+                            <div class="flex items-center justify-between gap-2 py-1.5 border-t border-slate-100 text-[11px]">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1 flex-wrap">
+                                        ${iconBadge}
+                                        <span class="text-[9px] text-slate-400 font-semibold">${escapeHtml(m.date)}</span>
+                                    </div>
+                                    <p class="font-semibold text-slate-800 truncate mt-0.5">${escapeHtml(m.detail)}</p>
+                                    <p class="text-[9px] text-slate-500">Saldo tras mov.: <b>$${m.runningDebtAfter.toLocaleString('es-CO')}</b></p>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    ${amtText}
+                                    <button onclick="deleteClientMovement(${m.id})" class="text-[10px] text-slate-400 hover:text-rose-600 p-1" title="Eliminar movimiento">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
 
                 return `
                     <div class="bg-white border ${owes ? 'border-rose-300' : 'border-slate-200'} rounded-2xl p-3 shadow-xs space-y-2">
                         <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <h5 class="text-xs font-extrabold text-slate-900">${escapeHtml(c.displayName)}</h5>
-                                <p class="text-[10px] text-slate-500">
-                                    Comprado: <b>$${c.totalSold.toLocaleString('es-CO')}</b> • Pagado: <b class="text-emerald-700">$${c.totalPaid.toLocaleString('es-CO')}</b>
+                            <div class="min-w-0">
+                                <h5 class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</h5>
+                                ${metaParts.length ? `<p class="text-[9px] text-slate-500 truncate">${metaParts.join(' • ')}</p>` : ''}
+                                <p class="text-[10px] text-slate-600 mt-0.5">
+                                    Comprado: <b>$${ledger.totalPurchased.toLocaleString('es-CO')}</b> • Abonado: <b class="text-emerald-700">$${ledger.totalPaid.toLocaleString('es-CO')}</b>
                                 </p>
                             </div>
                             ${badge}
                         </div>
 
-                        ${owes ? `
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="settleClientDebt('${safeKey}')" class="flex-1 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition">
-                                    ✅ Marcar Todo Pagado
+                        <div class="flex items-center gap-1 flex-wrap">
+                            <button onclick="openSaleForClient(${c.id})" class="py-1.5 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[10px] font-bold transition">
+                                + Fiado / Venta
+                            </button>
+                            ${owes ? `
+                                <button onclick="openClientPaymentForm(${c.id})" class="py-1.5 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black transition">
+                                    💵 Abonar
                                 </button>
-                                ${c.phone ? `
-                                    <button onclick="sendClientDebtWhatsApp('${safePhone}', '${safeName}', ${c.totalOwed})" class="py-1.5 px-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-brand-950 text-[10px] font-bold flex items-center gap-1 transition">
-                                        <i class="fa-brands fa-whatsapp text-emerald-600"></i> Cobrar
-                                    </button>
-                                ` : ''}
+                                <button onclick="settleClientDebt(${c.id})" class="py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition" title="Saldar toda la deuda">
+                                    ✅ Saldar
+                                </button>
+                            ` : ''}
+                            ${owes && c.phone ? `
+                                <button onclick="sendClientDebtWhatsApp(${c.id})" class="py-1.5 px-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-brand-950 text-[10px] font-bold flex items-center gap-1 transition">
+                                    <i class="fa-brands fa-whatsapp text-emerald-600"></i> Cobrar
+                                </button>
+                            ` : ''}
+                            <button onclick="toggleClientHistory(${c.id})" class="ml-auto py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">
+                                ${isExpanded ? '▲ Ocultar' : `📋 Histórico (${ledger.timeline.length})`}
+                            </button>
+                        </div>
+
+                        ${isExpanded ? `
+                            <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2 pb-1">
+                                    <span class="text-[10px] font-black text-slate-700 uppercase tracking-wide">Histórico de Cuenta</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button onclick="copyClientStatement(${c.id})" class="text-[9px] font-bold bg-white border border-slate-200 px-2 py-1 rounded-lg text-slate-700 hover:bg-amber-50">
+                                            <i class="fa-solid fa-copy"></i> Copiar Cuenta
+                                        </button>
+                                        <button onclick="deleteClientProfile(${c.id})" class="text-[9px] font-bold text-rose-600 hover:underline px-1">
+                                            Eliminar Cliente
+                                        </button>
+                                    </div>
+                                </div>
+                                ${historyHtml}
                             </div>
                         ` : ''}
-
-                        <div class="space-y-0.5">
-                            ${salesRows}
-                        </div>
                     </div>
                 `;
             }).join('');
