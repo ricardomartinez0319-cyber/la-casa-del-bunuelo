@@ -312,10 +312,10 @@
     <div id="cart-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden flex flex-col justify-end transition-opacity">
         <div class="absolute inset-0" onclick="toggleCart()"></div>
         
-        <div class="relative w-full max-w-lg mx-auto bg-white rounded-t-3xl h-[92vh] flex flex-col justify-between shadow-2xl overflow-hidden z-10 animate-sheet safe-bottom">
+        <div class="relative w-full max-w-lg mx-auto bg-white rounded-t-3xl flex flex-col justify-between shadow-2xl overflow-hidden z-10 animate-sheet safe-bottom" style="height: 88vh; height: 88dvh; max-height: 88dvh;">
             
             <!-- Handle & Modal Header -->
-            <div class="px-5 pt-3 pb-3 border-b border-slate-100 bg-amber-50/70">
+            <div class="px-5 pt-3 pb-3 border-b border-slate-100 bg-amber-50/70 shrink-0">
                 <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2"></div>
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
@@ -332,7 +332,7 @@
             </div>
 
             <!-- Modal Body (Scrollable form) -->
-            <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
                 
                 <!-- Cart Items Container -->
                 <div>
@@ -506,12 +506,17 @@
                         <span>🛵 <b>Llevamos tu pedido a domicilio:</b> En Engativá Centro sin pedido mínimo y barrios aledaños pedido mínimo de $20.000.</span>
                     </div>
 
+                    <button type="button" onclick="sendOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>Solicitar Pedido por WhatsApp</span>
+                    </button>
+
                 </div>
 
             </div>
 
             <!-- Modal Footer (Confirm via WhatsApp & Minimum Order Notice) -->
-            <div id="cart-footer-section" class="p-4 border-t border-slate-100 bg-white space-y-2.5 safe-bottom hidden">
+            <div id="cart-footer-section" class="p-4 border-t border-slate-100 bg-white space-y-2.5 safe-bottom shrink-0 hidden">
                 
                 <!-- Minimum Order Progress Banner -->
                 <div id="min-order-banner" class="rounded-xl transition-all">
@@ -742,15 +747,21 @@
 
                     <!-- TAB 1: PRODUCT MANAGEMENT VIEW -->
                     <div id="admin-view-products" class="space-y-3">
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-2">
                             <div>
                                 <h4 class="font-extrabold text-xs text-slate-900">Gestión de Buñuelos</h4>
                                 <p class="text-[10px] text-slate-500">Cambia precios, fotos y descataloga productos.</p>
                             </div>
-                            <button onclick="toggleNewProductBox()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs transition active:scale-95">
-                                <i class="fa-solid fa-plus text-[9px]"></i>
-                                <span>Nuevo</span>
-                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="manualCloudSync()" title="Publicar menú en la nube para todos" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[10px] font-black px-2 py-1.5 rounded-xl flex items-center gap-1 transition active:scale-95">
+                                    <i class="fa-solid fa-cloud-arrow-up text-[9px]"></i>
+                                    <span>Publicar</span>
+                                </button>
+                                <button onclick="toggleNewProductBox()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs transition active:scale-95">
+                                    <i class="fa-solid fa-plus text-[9px]"></i>
+                                    <span>Nuevo</span>
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Add New Product Form (Collapsible) -->
@@ -884,6 +895,16 @@
                                 <i class="fa-solid fa-bell"></i>
                                 <span>Probar Notificación en Este Dispositivo</span>
                             </button>
+                        </div>
+
+                        <!-- Firebase Cloud Sync Status -->
+                        <div class="border-t border-slate-100 pt-3 space-y-1.5">
+                            <label class="block text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-cloud text-amber-600"></i> Sincronización en Vivo (Firebase)
+                            </label>
+                            <div id="admin-firebase-status" class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-700 leading-snug">
+                                ⚪ Modo local: los cambios de menú se ven solo en este dispositivo hasta conectar Firebase.
+                            </div>
                         </div>
 
                         <!-- WhatsApp Settings Section -->
@@ -1209,6 +1230,13 @@
 
     <!-- Application Script -->
     <script>
+        // Firebase Realtime Database URL (Sincronización en vivo de menú y paila para todos los clientes)
+        const FIREBASE_DB_URL = "https://la-casa-del-bunuelo-default-rtdb.firebaseio.com";
+
+        function getFirebaseUrl() {
+            return String(FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
+        }
+
         // Store WhatsApp Phone Number (Fixed Colombian WhatsApp: +57 301 514 7573)
         const DEFAULT_VENDOR_WHATSAPP = "573015147573";
         let storedPhone = null;
@@ -1235,7 +1263,7 @@
                 id: 1,
                 name: "Buñuelo Tradicional Dorado",
                 category: "tradicional",
-                price: 2000,
+                price: 2500,
                 desc: "100% queso costeño campesino. Dorado, crujiente y aireado.",
                 tag: "Favorito",
                 tagColor: "bg-amber-100 text-amber-900 border-amber-300",
@@ -1251,13 +1279,13 @@
                 tag: "Más Pedido",
                 tagColor: "bg-emerald-100 text-emerald-900 border-emerald-300",
                 image: "./assets/images/bunuelo-pareja.jpg",
-                active: true
+                active: false
             },
             {
                 id: 3,
                 name: "Caja Familiar x 6 Buñuelos",
                 category: "cajas",
-                price: 11000,
+                price: 13200,
                 desc: "Caja térmica para mantenerlos crocantes y calientes hasta tu mesa.",
                 tag: "Ahorro",
                 tagColor: "bg-orange-100 text-orange-900 border-orange-300",
@@ -1268,7 +1296,7 @@
                 id: 4,
                 name: "Caja Novenera x 12 Buñuelos",
                 category: "cajas",
-                price: 21000,
+                price: 25000,
                 desc: "Doce unidades para celebrar con amigos y familia.",
                 tag: "Super Promo",
                 tagColor: "bg-red-100 text-red-900 border-red-300",
@@ -1306,6 +1334,17 @@
                 tag: "Top Goloso",
                 tagColor: "bg-stone-200 text-stone-900 border-stone-400",
                 image: "./assets/images/bunuelo-nutella.jpg",
+                active: true
+            },
+            {
+                id: 8,
+                name: "Buñuelo Mediano unidad",
+                category: "tradicional",
+                price: 1300,
+                desc: "37 Gr",
+                tag: "Nuevo",
+                tagColor: "bg-emerald-100 text-emerald-900 border-emerald-300",
+                image: "./assets/images/bunuelo-tradicional.jpg",
                 active: true
             }
         ];
@@ -1373,6 +1412,7 @@
 
         function saveProductsToStorage() {
             safeStorageSet('casa_bunuelo_products', JSON.stringify(products));
+            syncCloudStatePush();
         }
 
         // Cart State
@@ -1859,6 +1899,7 @@
 
         function saveFlashState() {
             safeStorageSet('don_bunuelo_flash', JSON.stringify(flashBatch));
+            syncCloudStatePush();
         }
 
         function handleTimingChange() {
@@ -2238,8 +2279,8 @@
             msg += `¡Quedo atento(a) para confirmar la orden! Muchas gracias.`;
 
             const cleanPhone = VENDOR_WHATSAPP.replace(/\D/g, '');
-            const waUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`;
-            window.open(waUrl, '_blank');
+            const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+            openWhatsAppUrl(waUrl);
         }
 
         // Admin Panel Logic
@@ -2632,6 +2673,17 @@
 
             if (phoneInput) {
                 phoneInput.value = VENDOR_WHATSAPP.replace(/^57/, '');
+            }
+
+            const fbStatus = document.getElementById('admin-firebase-status');
+            if (fbStatus) {
+                if (getFirebaseUrl()) {
+                    fbStatus.className = "p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-900 leading-snug";
+                    fbStatus.innerText = "🟢 Firebase conectado: los cambios de menú y paila se sincronizan en vivo con todos tus clientes.";
+                } else {
+                    fbStatus.className = "p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-700 leading-snug";
+                    fbStatus.innerText = "⚪ Modo local: los cambios de menú se ven solo en este dispositivo hasta conectar Firebase.";
+                }
             }
 
             if (!badge) return;
@@ -3588,11 +3640,114 @@
             });
         }
 
+        function openWhatsAppUrl(waUrl) {
+            const win = window.open(waUrl, '_blank', 'noopener');
+            if (!win || win.closed || typeof win.closed === 'undefined') {
+                window.location.href = waUrl;
+            }
+        }
+
         function openDirectWhatsAppChat() {
             const cleanPhone = VENDOR_WHATSAPP.replace(/\D/g, '');
             const msg = "¡Hola! Quisiera información y hacer un pedido en La Casa del Buñuelo.";
-            const waUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`;
-            window.open(waUrl, '_blank');
+            const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+            openWhatsAppUrl(waUrl);
+        }
+
+        // --- Firebase Realtime Database Live Sync ---
+        let lastLocalPushAt = 0;
+
+        function syncCloudStatePush(showFeedback) {
+            const dbUrl = getFirebaseUrl();
+            if (!dbUrl) return;
+            lastLocalPushAt = Date.now();
+            fetch(`${dbUrl}/app_state.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    products: products,
+                    flashBatch: flashBatch,
+                    updatedAt: lastLocalPushAt
+                })
+            })
+            .then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                if (showFeedback) {
+                    showToast("☁️ Publicado en Vivo", "Todos los clientes ya ven estos cambios.");
+                }
+            })
+            .catch(() => {
+                if (showFeedback) {
+                    alert("No se pudo guardar en Firebase. Verifica que las Reglas en Firebase tengan .read: true y .write: true y estén Publicadas.");
+                }
+            });
+        }
+
+        function manualCloudSync() {
+            syncCloudStatePush(true);
+        }
+
+        function applyCloudPayload(data) {
+            if (!data || typeof data !== 'object') return;
+            if (Array.isArray(data.products) && data.products.length > 0) {
+                products = data.products;
+                safeStorageSet('casa_bunuelo_products', JSON.stringify(products));
+                renderProducts();
+                updateCartUI();
+                const activeEl = document.activeElement;
+                const isEditingProduct = activeEl && activeEl.closest && activeEl.closest('#admin-view-products');
+                if (adminUnlocked && activeAdminTab === 'products' && !isEditingProduct) {
+                    renderAdminProductsList();
+                }
+            }
+            if (data.flashBatch && typeof data.flashBatch === 'object') {
+                flashBatch = data.flashBatch;
+                if (flashBatch.active && Date.now() >= flashBatch.expiresAt) {
+                    flashBatch.active = false;
+                }
+                safeStorageSet('don_bunuelo_flash', JSON.stringify(flashBatch));
+                updateFlashUI();
+            }
+        }
+
+        function fetchCloudState() {
+            const dbUrl = getFirebaseUrl();
+            if (!dbUrl) return;
+            fetch(`${dbUrl}/app_state.json`)
+                .then(r => r.ok ? r.json() : null)
+                .then(data => { if (data) applyCloudPayload(data); })
+                .catch(() => {});
+        }
+
+        function initCloudSync() {
+            const dbUrl = getFirebaseUrl();
+            if (!dbUrl) return;
+            const endpoint = `${dbUrl}/app_state.json`;
+
+            fetchCloudState();
+
+            if (typeof EventSource !== 'undefined') {
+                try {
+                    const es = new EventSource(endpoint);
+                    es.addEventListener('put', (e) => {
+                        if (Date.now() - lastLocalPushAt < 1500) return;
+                        try {
+                            const parsed = JSON.parse(e.data);
+                            if (parsed && parsed.path === '/' && parsed.data) {
+                                applyCloudPayload(parsed.data);
+                            } else if (parsed && parsed.path === '/products' && Array.isArray(parsed.data)) {
+                                applyCloudPayload({ products: parsed.data });
+                            } else if (parsed && parsed.path === '/flashBatch' && parsed.data) {
+                                applyCloudPayload({ flashBatch: parsed.data });
+                            }
+                        } catch (err) {}
+                    });
+                } catch (e) {}
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) fetchCloudState();
+            });
         }
 
         // Init
@@ -3610,6 +3765,7 @@
         updateCartUI();
         initDateLimits();
         updateFlashUI();
+        initCloudSync();
     </script>
 </body>
 </html>
