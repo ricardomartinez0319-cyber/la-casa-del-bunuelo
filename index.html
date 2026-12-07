@@ -92,6 +92,7 @@
         .scroll-area {
             -webkit-overflow-scrolling: touch;
             overscroll-behavior: contain;
+            touch-action: pan-y;
         }
 
         /* Badge bump */
@@ -694,22 +695,28 @@
     </div>
 
     <!-- Modal: Panel de Administrador (Control de Paila en Vivo & Menú / Precios) -->
-    <div id="admin-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-md w-full shadow-2xl border border-amber-200 animate-sheet flex flex-col overflow-hidden" style="height: 90vh; height: 90dvh; max-height: 90dvh;">
+    <div id="admin-modal" class="fixed inset-0 bg-black/75 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md h-full sm:h-[88dvh] max-h-full sm:max-h-[88dvh] rounded-none sm:rounded-3xl p-4 sm:p-5 shadow-2xl border border-amber-200 flex flex-col overflow-hidden safe-top safe-bottom">
             
-            <div class="flex justify-between items-center border-b border-slate-100 pb-2.5 shrink-0">
-                <div class="flex items-center gap-2">
-                    <img src="./assets/images/logo.jpg" alt="Logo" class="w-8 h-8 rounded-xl object-cover border border-amber-300 shadow-2xs">
-                    <div>
-                        <h3 class="font-extrabold text-sm text-slate-900 leading-tight">Panel Administrador</h3>
-                        <p class="text-[10px] text-amber-800 font-semibold">La Casa del Buñuelo • Engativá Centro</p>
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2.5 shrink-0 gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <img src="./assets/images/logo.jpg" alt="Logo" class="w-8 h-8 rounded-xl object-cover border border-amber-300 shadow-2xs shrink-0">
+                    <div class="min-w-0">
+                        <h3 class="font-extrabold text-sm text-slate-900 leading-tight truncate">Panel Administrador</h3>
+                        <p class="text-[10px] text-amber-800 font-semibold truncate">La Casa del Buñuelo • Engativá Centro</p>
                     </div>
                 </div>
-                <button onclick="closeAdminModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center text-xs">&times;</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="admin-header-lock-btn" onclick="lockAdmin()" title="Cerrar Sesión de Administrador" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-black flex items-center gap-1 transition">
+                        <i class="fa-solid fa-right-from-bracket text-[9px]"></i>
+                        <span>Cerrar Sesión</span>
+                    </button>
+                    <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center text-sm">&times;</button>
+                </div>
             </div>
 
             <!-- Scrollable Modal Body -->
-            <div class="flex-1 min-h-0 overflow-y-auto scroll-area space-y-4 pr-1 pt-3 pb-10">
+            <div id="admin-modal-scroll" class="flex-1 min-h-0 overflow-y-auto scroll-area space-y-4 pr-1 pt-3 pb-24">
 
                 <!-- PIN Auth Screen (If locked) -->
                 <div id="admin-pin-screen" class="space-y-3 py-4 text-center">
@@ -1611,9 +1618,9 @@
                     </div>
 
                     <!-- Lock session button -->
-                    <div class="pt-3 pb-6 border-t border-slate-100">
-                        <button onclick="lockAdmin()" class="w-full py-2.5 text-xs font-bold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
-                            Cerrar Sesión de Administrador
+                    <div class="pt-4 pb-10 border-t border-slate-100">
+                        <button type="button" onclick="lockAdmin()" class="w-full py-3 text-xs font-black text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition">
+                            🔒 Cerrar Sesión de Administrador
                         </button>
                     </div>
                 </div>
@@ -2693,10 +2700,14 @@
         function openAdminModal() {
             const modal = document.getElementById('admin-modal');
             modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            const headerLockBtn = document.getElementById('admin-header-lock-btn');
 
             if (adminUnlocked) {
                 document.getElementById('admin-pin-screen').classList.add('hidden');
                 document.getElementById('admin-controls-screen').classList.remove('hidden');
+                if (headerLockBtn) headerLockBtn.classList.remove('hidden');
                 updateClientsSummary();
                 updateAgendaBadge();
                 switchAdminTab(activeAdminTab || 'products');
@@ -2704,6 +2715,7 @@
             } else {
                 document.getElementById('admin-pin-screen').classList.remove('hidden');
                 document.getElementById('admin-controls-screen').classList.add('hidden');
+                if (headerLockBtn) headerLockBtn.classList.add('hidden');
                 document.getElementById('admin-pin-input').value = '';
                 document.getElementById('admin-pin-input').focus();
             }
@@ -2711,6 +2723,7 @@
 
         function closeAdminModal() {
             document.getElementById('admin-modal').classList.add('hidden');
+            document.body.style.overflow = '';
         }
 
         function unlockAdmin() {
@@ -2722,6 +2735,8 @@
                 safeStorageSet('casa_bunuelo_admin_unlocked', 'true');
                 document.getElementById('admin-pin-screen').classList.add('hidden');
                 document.getElementById('admin-controls-screen').classList.remove('hidden');
+                const headerLockBtn = document.getElementById('admin-header-lock-btn');
+                if (headerLockBtn) headerLockBtn.classList.remove('hidden');
                 updateClientsSummary();
                 updateAgendaBadge();
                 switchAdminTab(activeAdminTab || 'products');
@@ -4618,6 +4633,49 @@
             }
         }
 
+        function getClientChronoInfo(c, ledger) {
+            let dt = null;
+            if (c && c.createdAt) {
+                const parsed = new Date(c.createdAt);
+                if (!isNaN(parsed.getTime())) dt = parsed;
+            }
+            if (!dt && ledger && Array.isArray(ledger.timeline) && ledger.timeline.length > 0) {
+                const firstMov = ledger.timeline[0];
+                if (firstMov.createdAt) {
+                    const parsed = new Date(firstMov.createdAt);
+                    if (!isNaN(parsed.getTime())) dt = parsed;
+                } else if (firstMov.date) {
+                    const parsed = new Date(`${firstMov.date}T00:00:00`);
+                    if (!isNaN(parsed.getTime())) dt = parsed;
+                }
+            }
+            if (!dt && c && Number(c.id) > 1000000000000) {
+                const parsed = new Date(Number(c.id));
+                if (!isNaN(parsed.getTime())) dt = parsed;
+            }
+            if (!dt) dt = new Date(0);
+
+            const yyyy = dt.getFullYear();
+            const mm = String(dt.getMonth() + 1).padStart(2, '0');
+            const dd = String(dt.getDate()).padStart(2, '0');
+            const hh = String(dt.getHours()).padStart(2, '0');
+            const min = String(dt.getMinutes()).padStart(2, '0');
+            return {
+                dateKey: `${yyyy}-${mm}-${dd}`,
+                hourNum: dt.getHours(),
+                time24: `${hh}:${min}`,
+                ms: dt.getTime()
+            };
+        }
+
+        function formatClientDayHeading(dateKey) {
+            if (!dateKey || dateKey.startsWith('1969') || dateKey.startsWith('1970')) return 'Sin fecha registrada';
+            const d = new Date(`${dateKey}T12:00:00`);
+            if (isNaN(d.getTime())) return dateKey;
+            const label = d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+            return label.charAt(0).toUpperCase() + label.slice(1);
+        }
+
         function renderClientSalesList() {
             updateClientsSummary();
             const list = document.getElementById('admin-clients-list');
@@ -4626,10 +4684,14 @@
             const q = (document.getElementById('client-sales-search')?.value || '').toLowerCase().trim();
             const filterMode = document.getElementById('client-sales-filter')?.value || 'all';
 
-            let rows = clients.map(c => ({
-                client: c,
-                ledger: computeClientLedger(c.id)
-            })).filter(item => {
+            let rows = clients.map(c => {
+                const ledger = computeClientLedger(c.id);
+                return {
+                    client: c,
+                    ledger: ledger,
+                    chrono: getClientChronoInfo(c, ledger)
+                };
+            }).filter(item => {
                 if (q) {
                     const hay = `${item.client.name || ''} ${item.client.phone || ''} ${item.client.address || ''} ${item.client.notes || ''}`.toLowerCase();
                     if (!hay.includes(q)) return false;
@@ -4640,14 +4702,13 @@
             });
 
             rows.sort((a, b) => {
-                if (highlightedClientId !== null) {
-                    const aHi = String(a.client.id) === String(highlightedClientId) ? 1 : 0;
-                    const bHi = String(b.client.id) === String(highlightedClientId) ? 1 : 0;
-                    if (aHi !== bHi) return bHi - aHi;
-                }
-                return (b.ledger.totalOwed - a.ledger.totalOwed)
-                    || (b.ledger.totalPurchased - a.ledger.totalPurchased)
-                    || String(a.client.name || '').localeCompare(String(b.client.name || ''));
+                const dateCmp = a.chrono.dateKey.localeCompare(b.chrono.dateKey);
+                if (dateCmp !== 0) return dateCmp;
+                const hourCmp = a.chrono.hourNum - b.chrono.hourNum;
+                if (hourCmp !== 0) return hourCmp;
+                const nameCmp = String(a.client.name || '').localeCompare(String(b.client.name || ''), 'es', { sensitivity: 'base' });
+                if (nameCmp !== 0) return nameCmp;
+                return a.chrono.ms - b.chrono.ms;
             });
 
             const filterBanner = document.getElementById('clients-filter-banner');
@@ -4676,7 +4737,18 @@
                 return;
             }
 
-            list.innerHTML = rows.map(({ client: c, ledger }) => {
+            let lastDateGroup = null;
+            list.innerHTML = rows.map(({ client: c, ledger, chrono }) => {
+                let dayHeaderHtml = '';
+                if (chrono.dateKey !== lastDateGroup) {
+                    lastDateGroup = chrono.dateKey;
+                    dayHeaderHtml = `
+                        <div class="flex items-center gap-1.5 pt-1 pb-0.5 px-1">
+                            <span class="text-[10px] font-black text-brand-900 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full">📅 ${escapeHtml(formatClientDayHeading(chrono.dateKey))}</span>
+                            <div class="flex-1 h-px bg-amber-200/70"></div>
+                        </div>
+                    `;
+                }
                 const cidStr = escapeHtml(String(c.id));
                 const owes = ledger.totalOwed > 0;
                 const isExpanded = !!expandedClientHistories[c.id];
@@ -4686,7 +4758,7 @@
                     ? `<span class="text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full">⏳ Debe $${ledger.totalOwed.toLocaleString('es-CO')}</span>`
                     : `<span class="text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full">✅ Al día</span>`;
 
-                const metaParts = [];
+                const metaParts = [`🕒 ${escapeHtml(formatTime12h(chrono.time24))}`];
                 if (c.phone) metaParts.push(`📱 ${escapeHtml(c.phone)}`);
                 if (c.address) metaParts.push(`📍 ${escapeHtml(c.address)}`);
                 if (c.notes) metaParts.push(`📝 ${escapeHtml(c.notes)}`);
@@ -4727,7 +4799,7 @@
                         `;
                     }).join('');
 
-                return `
+                return `${dayHeaderHtml}
                     <div id="client-card-${cidStr}" class="bg-white border ${isHighlighted ? 'border-brand-500 ring-2 ring-amber-200' : (owes ? 'border-rose-300' : 'border-slate-200')} rounded-2xl p-3 shadow-xs space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
@@ -5234,9 +5306,11 @@
                 }
                 return true;
             }).slice().sort((a, b) => {
-                const da = `${a.deliveryDate || ''} ${a.deliveryTime || ''}`;
-                const db = `${b.deliveryDate || ''} ${b.deliveryTime || ''}`;
-                return da.localeCompare(db);
+                const dateCmp = String(a.deliveryDate || '').localeCompare(String(b.deliveryDate || ''));
+                if (dateCmp !== 0) return dateCmp;
+                const timeCmp = String(a.deliveryTime || '').localeCompare(String(b.deliveryTime || ''));
+                if (timeCmp !== 0) return timeCmp;
+                return String(a.clientName || '').localeCompare(String(b.clientName || ''), 'es', { sensitivity: 'base' });
             });
 
             if (filtered.length === 0) {
