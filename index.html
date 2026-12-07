@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="h-full">
+<html lang="es" class="min-h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -81,10 +81,17 @@
         /* Bottom sheet animation */
         @keyframes slideUpModal {
             from { transform: translateY(100%); }
-            to { transform: translateY(0); }
+            to { transform: none; }
         }
         .animate-sheet {
             animation: slideUpModal 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        .scroll-area {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
         }
 
         /* Badge bump */
@@ -98,7 +105,7 @@
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased h-full flex flex-col font-sans">
+<body class="text-slate-800 antialiased min-h-screen flex flex-col font-sans">
 
     <!-- Mobile Top App Bar (Fixed like a native app) -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-amber-100 safe-top shadow-xs">
@@ -176,7 +183,7 @@
     </header>
 
     <!-- Scrollable Main Viewport (App Body) -->
-    <main class="flex-1 overflow-y-auto px-4 py-3 max-w-lg mx-auto w-full pb-32">
+    <main class="flex-1 px-4 py-3 max-w-lg mx-auto w-full pb-44">
         
         <!-- App Install Prompt Banner for Mobile Users -->
         <div id="pwa-install-banner" class="mb-4 bg-gradient-to-r from-amber-500 to-amber-600 text-brand-950 p-3 rounded-2xl shadow-md flex items-center justify-between gap-3 border border-amber-300">
@@ -332,7 +339,7 @@
             </div>
 
             <!-- Modal Body (Scrollable form) -->
-            <div class="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
+            <div class="flex-1 min-h-0 overflow-y-auto scroll-area px-5 py-4 space-y-4">
                 
                 <!-- Cart Items Container -->
                 <div>
@@ -569,7 +576,7 @@
 
     <!-- Modal: PWA Install Guide for Cell Phones & PC -->
     <div id="install-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3.5 border border-amber-100 animate-sheet max-h-[92vh] overflow-y-auto">
+        <div class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3.5 border border-amber-100 animate-sheet max-h-[90dvh] overflow-y-auto scroll-area pb-6">
             
             <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
                 <div class="flex items-center gap-2">
@@ -687,8 +694,8 @@
     </div>
 
     <!-- Modal: Panel de Administrador (Control de Paila en Vivo & Menú / Precios) -->
-    <div id="admin-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-md w-full shadow-2xl space-y-4 border border-amber-200 animate-sheet max-h-[92vh] flex flex-col justify-between">
+    <div id="admin-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 max-w-md w-full shadow-2xl border border-amber-200 animate-sheet flex flex-col overflow-hidden" style="height: 90vh; height: 90dvh; max-height: 90dvh;">
             
             <div class="flex justify-between items-center border-b border-slate-100 pb-2.5 shrink-0">
                 <div class="flex items-center gap-2">
@@ -702,7 +709,7 @@
             </div>
 
             <!-- Scrollable Modal Body -->
-            <div class="flex-1 overflow-y-auto space-y-4 pr-0.5">
+            <div class="flex-1 min-h-0 overflow-y-auto scroll-area space-y-4 pr-1 pt-3 pb-10">
 
                 <!-- PIN Auth Screen (If locked) -->
                 <div id="admin-pin-screen" class="space-y-3 py-4 text-center">
@@ -1202,15 +1209,20 @@
                                     <input type="date" id="expense-date" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
                                 </div>
                                 <div>
-                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">N° de Factura / Recibo</label>
-                                    <input type="text" id="expense-invoice" placeholder="Ej: FAC-001" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">N° de Factura (Auto)</label>
+                                    <input type="text" id="expense-invoice" placeholder="Ej: Factura 1" class="w-full text-xs font-black bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                                 <div>
                                     <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Proveedor / Tienda</label>
-                                    <input type="text" id="expense-supplier" placeholder="Ej: Quesera La Costa" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                    <select id="expense-supplier-select" onchange="handleExpenseSupplierSelectChange()" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                        <option value="__new__">➕ Nuevo proveedor...</option>
+                                    </select>
+                                    <div id="expense-supplier-new-box" class="mt-1.5">
+                                        <input type="text" id="expense-supplier" placeholder="Nombre del nuevo proveedor..." class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                    </div>
                                 </div>
                                 <div>
                                     <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Categoría *</label>
@@ -1243,12 +1255,12 @@
                                 <input type="text" id="expense-desc" placeholder="Ej: Compra semanal plaza / factura completa" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
                             </div>
 
-                            <div class="bg-white border border-amber-300 rounded-xl p-2.5 flex items-center justify-between">
+                            <div class="bg-white border border-amber-300 rounded-xl p-2.5 flex items-center justify-between gap-2">
                                 <div>
                                     <span class="text-[10px] font-extrabold text-slate-700 block">Valor Total de la Factura (Suma automática)</span>
-                                    <span class="text-[9px] text-slate-400">Suma de todos los ítems en COP</span>
+                                    <span id="expense-items-count-text" class="text-[9px] text-slate-400">Suma de todos los ítems en COP</span>
                                 </div>
-                                <span id="expense-items-total-text" class="text-base font-black text-brand-950">$0</span>
+                                <span id="expense-items-total-text" class="text-base font-black text-brand-950 shrink-0">$0 COP</span>
                                 <input type="hidden" id="expense-amount" value="0">
                             </div>
 
@@ -1396,7 +1408,9 @@
                                 </div>
                             </div>
 
-                            <button onclick="createClientProfile()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-black shadow-xs transition active:scale-95">
+                            <p id="new-client-feedback" class="hidden text-[11px] font-bold rounded-xl px-2.5 py-2"></p>
+
+                            <button type="button" onclick="createClientProfile()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-black shadow-xs transition active:scale-95">
                                 Guardar Cliente
                             </button>
                         </div>
@@ -1585,6 +1599,11 @@
                             </select>
                         </div>
 
+                        <div id="clients-filter-banner" class="hidden flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-amber-950">
+                            <span id="clients-filter-banner-text"></span>
+                            <button type="button" onclick="resetClientFilters()" class="shrink-0 bg-amber-200 hover:bg-amber-300 text-amber-950 font-black px-2 py-0.5 rounded-lg transition">Ver todos</button>
+                        </div>
+
                         <!-- Client Sales List -->
                         <div id="admin-clients-list" class="space-y-2.5">
                             <!-- Populated by renderClientSalesList() -->
@@ -1592,8 +1611,8 @@
                     </div>
 
                     <!-- Lock session button -->
-                    <div class="pt-2 border-t border-slate-100">
-                        <button onclick="lockAdmin()" class="w-full py-2 text-xs font-bold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                    <div class="pt-3 pb-6 border-t border-slate-100">
+                        <button onclick="lockAdmin()" class="w-full py-2.5 text-xs font-bold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
                             Cerrar Sesión de Administrador
                         </button>
                     </div>
@@ -3122,66 +3141,352 @@
         let clients = [];
         try {
             const savedClients = localStorage.getItem('casa_bunuelo_clients');
-            if (savedClients) clients = JSON.parse(savedClients);
+            if (savedClients) {
+                const parsed = JSON.parse(savedClients);
+                if (Array.isArray(parsed)) clients = parsed;
+            }
         } catch (e) { clients = []; }
 
         let clientSales = [];
         try {
             const savedSales = localStorage.getItem('casa_bunuelo_client_sales');
-            if (savedSales) clientSales = JSON.parse(savedSales);
+            if (savedSales) {
+                const parsed = JSON.parse(savedSales);
+                if (Array.isArray(parsed)) clientSales = parsed;
+            }
         } catch (e) { clientSales = []; }
 
+        let scheduledOrders = [];
+        try {
+            const savedSched = localStorage.getItem('casa_bunuelo_scheduled_orders');
+            if (savedSched) {
+                const parsed = JSON.parse(savedSched);
+                if (Array.isArray(parsed)) scheduledOrders = parsed;
+            }
+        } catch (e) { scheduledOrders = []; }
+
         let expandedClientHistories = {};
+        let pendingDeleteClientId = null;
+        let highlightedClientId = null;
+        let _lastGeneratedId = 0;
+
+        function generateUniqueId() {
+            const now = Date.now();
+            _lastGeneratedId = now > _lastGeneratedId ? now : _lastGeneratedId + 1;
+            return _lastGeneratedId;
+        }
+
+        function normalizeNameKey(name) {
+            return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        function cleanDisplayName(name) {
+            return String(name || '').trim().replace(/\s+/g, ' ');
+        }
 
         function saveExpenses() {
-            safeStorageSet('casa_bunuelo_expenses', JSON.stringify(expenses));
+            return safeStorageSet('casa_bunuelo_expenses', JSON.stringify(expenses));
         }
 
         function saveClients() {
-            safeStorageSet('casa_bunuelo_clients', JSON.stringify(clients));
+            return safeStorageSet('casa_bunuelo_clients', JSON.stringify(clients));
         }
 
         function saveClientSales() {
-            safeStorageSet('casa_bunuelo_client_sales', JSON.stringify(clientSales));
+            return safeStorageSet('casa_bunuelo_client_sales', JSON.stringify(clientSales));
         }
 
-        // Ensure any historical sales without a client profile get linked to a client profile
+        function saveScheduledOrders() {
+            return safeStorageSet('casa_bunuelo_scheduled_orders', JSON.stringify(scheduledOrders));
+        }
+
+        let suppliers = [];
+        try {
+            const savedSuppliers = localStorage.getItem('casa_bunuelo_suppliers');
+            if (savedSuppliers) {
+                const parsed = JSON.parse(savedSuppliers);
+                if (Array.isArray(parsed)) suppliers = parsed;
+            }
+        } catch (e) { suppliers = []; }
+
+        let invoiceCounter = 1;
+        try {
+            const savedSeq = parseInt(localStorage.getItem('casa_bunuelo_invoice_counter'), 10);
+            if (!isNaN(savedSeq) && savedSeq >= 1) invoiceCounter = savedSeq;
+        } catch (e) { invoiceCounter = 1; }
+
+        function saveSuppliers() {
+            return safeStorageSet('casa_bunuelo_suppliers', JSON.stringify(suppliers));
+        }
+
+        function saveInvoiceCounter() {
+            return safeStorageSet('casa_bunuelo_invoice_counter', String(invoiceCounter));
+        }
+
+        function upsertSupplier(name) {
+            const cleaned = cleanDisplayName(name);
+            const key = normalizeNameKey(cleaned);
+            if (!key || key === 'proveedor general' || key === 'sin proveedor') return null;
+            const existing = suppliers.find(s => normalizeNameKey(s) === key);
+            if (existing) return existing;
+            suppliers.push(cleaned);
+            suppliers.sort((a, b) => String(a).localeCompare(String(b)));
+            saveSuppliers();
+            return cleaned;
+        }
+
+        function initSuppliersAndInvoiceCounter() {
+            let changed = false;
+            const seen = new Set();
+            const cleanSups = [];
+            (Array.isArray(suppliers) ? suppliers : []).forEach(s => {
+                const c = cleanDisplayName(s);
+                const k = normalizeNameKey(c);
+                if (k && k !== 'proveedor general' && !seen.has(k)) {
+                    seen.add(k);
+                    cleanSups.push(c);
+                } else {
+                    changed = true;
+                }
+            });
+            suppliers = cleanSups;
+
+            let maxInvNum = 0;
+            (Array.isArray(expenses) ? expenses : []).forEach(e => {
+                if (!e || typeof e !== 'object') return;
+                const sup = cleanDisplayName(e.supplier);
+                const k = normalizeNameKey(sup);
+                if (k && k !== 'proveedor general' && !seen.has(k)) {
+                    seen.add(k);
+                    suppliers.push(sup);
+                    changed = true;
+                }
+                const m = String(e.invoiceNumber || '').match(/factura\s*#?\s*(\d+)/i);
+                if (m) {
+                    const n = parseInt(m[1], 10);
+                    if (!isNaN(n) && n > maxInvNum) maxInvNum = n;
+                }
+            });
+            suppliers.sort((a, b) => String(a).localeCompare(String(b)));
+            if (changed) saveSuppliers();
+
+            if (maxInvNum >= invoiceCounter) {
+                invoiceCounter = maxInvNum + 1;
+                saveInvoiceCounter();
+            } else if (!localStorage.getItem('casa_bunuelo_invoice_counter')) {
+                invoiceCounter = Math.max(1, maxInvNum + 1);
+                saveInvoiceCounter();
+            }
+        }
+        initSuppliersAndInvoiceCounter();
+
+        function getNextInvoiceLabel() {
+            return `Factura ${invoiceCounter}`;
+        }
+
+        function syncExpenseInvoiceInput(forceReplace) {
+            const el = document.getElementById('expense-invoice');
+            if (!el) return;
+            if (forceReplace || !el.value.trim()) {
+                el.value = getNextInvoiceLabel();
+            }
+        }
+
+        function renderExpenseSupplierOptions(preferredValue) {
+            const sel = document.getElementById('expense-supplier-select');
+            if (!sel) return;
+            const prev = preferredValue !== undefined ? preferredValue : sel.value;
+
+            let html = '';
+            if (suppliers.length > 0) {
+                html += `<option value="">-- Proveedor general (opcional) --</option>`;
+                html += suppliers.map(s => `<option value="${escapeHtml(s)}">🏪 ${escapeHtml(s)}</option>`).join('');
+            }
+            html += `<option value="__new__">➕ Nuevo proveedor...</option>`;
+            sel.innerHTML = html;
+
+            if (prev === '__new__') {
+                sel.value = '__new__';
+            } else if (prev && suppliers.some(s => normalizeNameKey(s) === normalizeNameKey(prev))) {
+                const matched = suppliers.find(s => normalizeNameKey(s) === normalizeNameKey(prev));
+                sel.value = matched;
+            } else if (suppliers.length > 0) {
+                sel.value = prev === '' ? '' : suppliers[0];
+            } else {
+                sel.value = '__new__';
+            }
+            handleExpenseSupplierSelectChange();
+        }
+
+        function handleExpenseSupplierSelectChange() {
+            const sel = document.getElementById('expense-supplier-select');
+            const box = document.getElementById('expense-supplier-new-box');
+            const input = document.getElementById('expense-supplier');
+            if (!sel || !box) return;
+            if (sel.value === '__new__') {
+                box.classList.remove('hidden');
+                if (input && document.activeElement === sel) input.focus();
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        // Deduplicate existing clients, guarantee unique IDs, and recover missing clients from sales & agenda
         function migrateClientsAndMovements() {
             let clientsChanged = false;
             let salesChanged = false;
+            let schedChanged = false;
+
+            const byName = new Map();
+            const idAliasMap = new Map();
+            const usedIds = new Set();
+            const cleanClients = [];
+
+            (Array.isArray(clients) ? clients : []).forEach(raw => {
+                if (!raw || typeof raw !== 'object') {
+                    clientsChanged = true;
+                    return;
+                }
+                const displayName = cleanDisplayName(raw.name);
+                const key = normalizeNameKey(displayName);
+                if (!key) {
+                    clientsChanged = true;
+                    return;
+                }
+
+                const existing = byName.get(key);
+                if (!existing) {
+                    let cid = raw.id;
+                    if (cid === undefined || cid === null || cid === '' || usedIds.has(String(cid))) {
+                        const oldCid = cid;
+                        cid = generateUniqueId();
+                        while (usedIds.has(String(cid))) cid = generateUniqueId();
+                        if (oldCid !== undefined && oldCid !== null && oldCid !== '') {
+                            idAliasMap.set(String(oldCid), cid);
+                        }
+                        clientsChanged = true;
+                    }
+                    usedIds.add(String(cid));
+                    const normalized = {
+                        id: cid,
+                        name: displayName,
+                        phone: String(raw.phone || '').trim(),
+                        address: String(raw.address || '').trim(),
+                        notes: String(raw.notes || '').trim(),
+                        clientType: raw.clientType === 'distribuidor' ? 'distribuidor' : 'final',
+                        createdAt: raw.createdAt || new Date().toISOString()
+                    };
+                    if (displayName !== raw.name || normalized.clientType !== raw.clientType) {
+                        clientsChanged = true;
+                    }
+                    byName.set(key, normalized);
+                    cleanClients.push(normalized);
+                } else {
+                    // Merge duplicate client records (e.g. "Gym" appearing twice)
+                    clientsChanged = true;
+                    if (raw.id !== undefined && raw.id !== null && raw.id !== '') {
+                        idAliasMap.set(String(raw.id), existing.id);
+                    }
+                    if (!existing.phone && raw.phone) existing.phone = String(raw.phone).trim();
+                    if (!existing.address && raw.address) existing.address = String(raw.address).trim();
+                    if (!existing.notes && raw.notes) existing.notes = String(raw.notes).trim();
+                    if (raw.clientType === 'distribuidor') existing.clientType = 'distribuidor';
+                }
+            });
+
+            if (cleanClients.length !== clients.length) clientsChanged = true;
+            clients = cleanClients;
+
+            // Link and recover clients from clientSales
             clientSales.forEach(m => {
+                if (!m || typeof m !== 'object') return;
                 if (!m.type) { m.type = 'sale'; salesChanged = true; }
-                const norm = String(m.clientName || '').trim().toLowerCase();
-                if (!norm) return;
-                let c = clients.find(x => (m.clientId && x.id === m.clientId) || x.name.trim().toLowerCase() === norm);
-                if (!c) {
+                const key = normalizeNameKey(m.clientName);
+                const mappedId = m.clientId !== undefined && m.clientId !== null ? idAliasMap.get(String(m.clientId)) : undefined;
+                let c = (mappedId !== undefined ? clients.find(x => String(x.id) === String(mappedId)) : null)
+                    || (m.clientId !== undefined && m.clientId !== null ? clients.find(x => String(x.id) === String(m.clientId)) : null)
+                    || (key ? byName.get(key) : null);
+
+                if (!c && key) {
+                    let cid = generateUniqueId();
+                    while (usedIds.has(String(cid))) cid = generateUniqueId();
+                    usedIds.add(String(cid));
                     c = {
-                        id: Date.now() + Math.floor(Math.random() * 10000),
-                        name: m.clientName.trim(),
-                        phone: m.clientPhone || '',
+                        id: cid,
+                        name: cleanDisplayName(m.clientName),
+                        phone: String(m.clientPhone || '').trim(),
                         address: '',
                         notes: '',
+                        clientType: m.clientType === 'distribuidor' ? 'distribuidor' : 'final',
                         createdAt: m.createdAt || new Date().toISOString()
                     };
                     clients.push(c);
-                    clientsChanged = true;
-                } else if (!c.phone && m.clientPhone) {
-                    c.phone = m.clientPhone;
+                    byName.set(key, c);
                     clientsChanged = true;
                 }
-                if (m.clientId !== c.id) {
-                    m.clientId = c.id;
-                    salesChanged = true;
+                if (c) {
+                    if (!c.phone && m.clientPhone) {
+                        c.phone = String(m.clientPhone).trim();
+                        clientsChanged = true;
+                    }
+                    if (String(m.clientId) !== String(c.id)) {
+                        m.clientId = c.id;
+                        salesChanged = true;
+                    }
                 }
             });
+
+            // Link and recover missing clients from scheduledOrders (Agenda)
+            scheduledOrders.forEach(o => {
+                if (!o || typeof o !== 'object' || o.clientDeleted) return;
+                const key = normalizeNameKey(o.clientName);
+                const mappedId = o.clientId !== undefined && o.clientId !== null ? idAliasMap.get(String(o.clientId)) : undefined;
+                let c = (mappedId !== undefined ? clients.find(x => String(x.id) === String(mappedId)) : null)
+                    || (o.clientId !== undefined && o.clientId !== null ? clients.find(x => String(x.id) === String(o.clientId)) : null)
+                    || (key ? byName.get(key) : null);
+
+                if (!c && key) {
+                    let cid = generateUniqueId();
+                    while (usedIds.has(String(cid))) cid = generateUniqueId();
+                    usedIds.add(String(cid));
+                    c = {
+                        id: cid,
+                        name: cleanDisplayName(o.clientName),
+                        phone: String(o.clientPhone || '').trim(),
+                        address: String(o.address || '').trim(),
+                        notes: '',
+                        clientType: o.clientType === 'distribuidor' ? 'distribuidor' : 'final',
+                        createdAt: o.createdAt || new Date().toISOString()
+                    };
+                    clients.push(c);
+                    byName.set(key, c);
+                    clientsChanged = true;
+                }
+                if (c) {
+                    if (!c.phone && o.clientPhone) {
+                        c.phone = String(o.clientPhone).trim();
+                        clientsChanged = true;
+                    }
+                    if (!c.address && o.address) {
+                        c.address = String(o.address).trim();
+                        clientsChanged = true;
+                    }
+                    if (String(o.clientId) !== String(c.id)) {
+                        o.clientId = c.id;
+                        schedChanged = true;
+                    }
+                }
+            });
+
             if (clientsChanged) saveClients();
             if (salesChanged) saveClientSales();
+            if (schedChanged) saveScheduledOrders();
         }
         migrateClientsAndMovements();
 
         function computeClientLedger(clientId) {
             const movs = clientSales
-                .filter(m => m.clientId === clientId)
+                .filter(m => String(m.clientId) === String(clientId))
                 .slice()
                 .sort((a, b) => {
                     const da = String(a.date || '');
@@ -3285,12 +3590,20 @@
             const payDate = document.getElementById('payment-date');
             if (payDate && !payDate.value) payDate.value = today;
             recalcAdminOrderCalculator('sale');
+            renderExpenseSupplierOptions();
+            syncExpenseInvoiceInput(false);
             renderExpenseDraftItems();
         }
 
         function toggleExpenseForm() {
             const box = document.getElementById('admin-new-expense-box');
-            if (box) box.classList.toggle('hidden');
+            if (box) {
+                box.classList.toggle('hidden');
+                if (!box.classList.contains('hidden')) {
+                    renderExpenseSupplierOptions();
+                    syncExpenseInvoiceInput(false);
+                }
+            }
         }
 
         function toggleCreateClientForm() {
@@ -3434,13 +3747,34 @@
         }
 
         function toggleClientType(clientId) {
-            const c = clients.find(x => x.id === clientId);
+            const c = clients.find(x => String(x.id) === String(clientId));
             if (!c) return;
             c.clientType = c.clientType === 'distribuidor' ? 'final' : 'distribuidor';
             saveClients();
             renderClientSalesList();
             initAgendaDefaults();
             showToast("Tipo Actualizado", `${c.name}: ${c.clientType === 'distribuidor' ? '🏪 Distribuidor' : '👤 Cliente Final'}`);
+        }
+
+        function resetClientFilters() {
+            const searchEl = document.getElementById('client-sales-search');
+            const filterEl = document.getElementById('client-sales-filter');
+            if (searchEl) searchEl.value = '';
+            if (filterEl) filterEl.value = 'all';
+            renderClientSalesList();
+        }
+
+        function showNewClientFeedback(message, isError) {
+            const fb = document.getElementById('new-client-feedback');
+            if (!fb) return;
+            if (!message) {
+                fb.classList.add('hidden');
+                fb.innerText = '';
+                return;
+            }
+            fb.className = `text-[11px] font-bold rounded-xl px-2.5 py-2 ${isError ? 'bg-rose-100 text-rose-900 border border-rose-300' : 'bg-amber-100 text-amber-950 border border-amber-300'}`;
+            fb.innerText = message;
+            fb.classList.remove('hidden');
         }
 
         function handleSaleClientSelectChange() {
@@ -3457,7 +3791,8 @@
         }
 
         function createClientProfile() {
-            const name = document.getElementById('new-client-name').value.trim();
+            showNewClientFeedback('');
+            const name = cleanDisplayName(document.getElementById('new-client-name').value);
             const phone = document.getElementById('new-client-phone').value.trim();
             const address = document.getElementById('new-client-address').value.trim();
             const notes = document.getElementById('new-client-notes').value.trim();
@@ -3465,19 +3800,32 @@
             const clientType = typeRadio ? typeRadio.value : 'final';
 
             if (!name) {
-                alert('Escribe el nombre del cliente.');
+                showNewClientFeedback('⚠️ Escribe el nombre del cliente para guardarlo.', true);
                 document.getElementById('new-client-name').focus();
                 return;
             }
 
-            const existing = clients.find(c => c.name.trim().toLowerCase() === name.toLowerCase());
+            const key = normalizeNameKey(name);
+            const existing = clients.find(c => normalizeNameKey(c && c.name) === key);
             if (existing) {
-                alert(`Ya existe un cliente llamado "${existing.name}". Búscalo en la lista o usa otro nombre.`);
+                highlightedClientId = existing.id;
+                expandedClientHistories[existing.id] = true;
+                resetClientFilters();
+                showNewClientFeedback(`ℹ️ Ya existe "${existing.name}". Te lo mostramos abajo en la lista.`, false);
+                showToast("Cliente Encontrado", `${existing.name} ya estaba registrado.`);
+                const sel = document.getElementById('sale-client-select');
+                if (sel) {
+                    sel.value = String(existing.id);
+                    handleSaleClientSelectChange();
+                }
+                setTimeout(() => {
+                    document.getElementById(`client-card-${existing.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 80);
                 return;
             }
 
             const newClient = {
-                id: Date.now(),
+                id: generateUniqueId(),
                 name: name,
                 phone: phone,
                 address: address,
@@ -3486,15 +3834,22 @@
                 createdAt: new Date().toISOString()
             };
             clients.unshift(newClient);
-            saveClients();
-            renderClientSalesList();
+            if (!saveClients()) {
+                clients.shift();
+                showNewClientFeedback('❌ No se pudo guardar en este navegador (memoria llena). Exporta CSV y libera espacio.', true);
+                return;
+            }
+
+            highlightedClientId = newClient.id;
+            resetClientFilters();
             initAgendaDefaults();
 
             document.getElementById('new-client-name').value = '';
             document.getElementById('new-client-phone').value = '';
             document.getElementById('new-client-address').value = '';
             document.getElementById('new-client-notes').value = '';
-            toggleCreateClientForm();
+            const box = document.getElementById('admin-new-client-box');
+            if (box) box.classList.add('hidden');
 
             const sel = document.getElementById('sale-client-select');
             if (sel) {
@@ -3502,6 +3857,9 @@
                 handleSaleClientSelectChange();
             }
             showToast("Cliente Creado", `${name} (${clientType === 'distribuidor' ? 'Distribuidor' : 'Cliente Final'})`);
+            setTimeout(() => {
+                document.getElementById(`client-card-${newClient.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 80);
         }
 
         const DEFAULT_EXPENSE_ITEMS = [
@@ -3524,8 +3882,30 @@
         ];
 
         let expenseDraftItems = [
-            { id: Date.now(), item: "", unit: "", description: "", price: "" }
+            { id: generateUniqueId(), item: "", unit: "", description: "", price: "" }
         ];
+
+        function parseCOPAmount(val) {
+            const digits = String(val ?? '').replace(/[^\d]/g, '');
+            if (!digits) return 0;
+            const n = parseInt(digits, 10);
+            return Number.isFinite(n) && n > 0 ? n : 0;
+        }
+
+        function syncExpenseDraftFromDom() {
+            const container = document.getElementById('expense-items-container');
+            if (!container) return;
+            const itemEls = container.querySelectorAll('[data-expense-role]');
+            itemEls.forEach(el => {
+                const idx = parseInt(el.getAttribute('data-expense-idx'), 10);
+                const role = el.getAttribute('data-expense-role');
+                if (!Number.isInteger(idx) || !expenseDraftItems[idx]) return;
+                if (role === 'item') expenseDraftItems[idx].item = el.value;
+                else if (role === 'unit') expenseDraftItems[idx].unit = el.value;
+                else if (role === 'description') expenseDraftItems[idx].description = el.value;
+                else if (role === 'price') expenseDraftItems[idx].price = el.value;
+            });
+        }
 
         function renderExpenseDraftItems() {
             const container = document.getElementById('expense-items-container');
@@ -3549,39 +3929,41 @@
                         <div class="grid grid-cols-2 gap-1.5 text-xs">
                             <div>
                                 <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Insumo / Ítem *</label>
-                                <select onchange="updateExpenseDraftField(${idx}, 'item', this.value)" class="w-full text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
+                                <select data-expense-idx="${idx}" data-expense-role="item" onchange="updateExpenseDraftField(${idx}, 'item', this.value)" class="w-full text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
                                     ${optionsHtml}
                                 </select>
                             </div>
                             <div>
                                 <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Unidad comprada</label>
-                                <input type="text" value="${escapeHtml(it.unit)}" oninput="updateExpenseDraftField(${idx}, 'unit', this.value)" placeholder="Ej: 5 kg, 2 cubetas..." class="w-full text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
+                                <input type="text" data-expense-idx="${idx}" data-expense-role="unit" value="${escapeHtml(it.unit)}" oninput="updateExpenseDraftField(${idx}, 'unit', this.value)" onchange="updateExpenseDraftField(${idx}, 'unit', this.value)" placeholder="Ej: 5 kg, 2 cubetas..." class="w-full text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-1.5 text-xs">
                             <div>
                                 <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Descripción (Opc.)</label>
-                                <input type="text" value="${escapeHtml(it.description)}" oninput="updateExpenseDraftField(${idx}, 'description', this.value)" placeholder="Marca, detalle..." class="w-full text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
+                                <input type="text" data-expense-idx="${idx}" data-expense-role="description" value="${escapeHtml(it.description)}" oninput="updateExpenseDraftField(${idx}, 'description', this.value)" onchange="updateExpenseDraftField(${idx}, 'description', this.value)" placeholder="Marca, detalle..." class="w-full text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
                             </div>
                             <div>
                                 <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Precio (COP) *</label>
-                                <input type="number" min="0" step="100" value="${escapeHtml(it.price)}" oninput="updateExpenseDraftPrice(${idx}, this.value)" placeholder="Ej: 25000" class="w-full text-[11px] font-black bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
+                                <input type="text" inputmode="numeric" data-expense-idx="${idx}" data-expense-role="price" value="${escapeHtml(it.price)}" oninput="updateExpenseDraftPrice(${idx}, this.value)" onchange="updateExpenseDraftPrice(${idx}, this.value)" placeholder="Ej: 25000 o 25.000" class="w-full text-[11px] font-black bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
                             </div>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            recalcExpenseDraftTotal();
+            recalcExpenseDraftTotal(true);
         }
 
         function addExpenseDraftItem() {
-            expenseDraftItems.push({ id: Date.now() + Math.floor(Math.random() * 1000), item: "", unit: "", description: "", price: "" });
+            syncExpenseDraftFromDom();
+            expenseDraftItems.push({ id: generateUniqueId(), item: "", unit: "", description: "", price: "" });
             renderExpenseDraftItems();
         }
 
         function removeExpenseDraftItem(idx) {
+            syncExpenseDraftFromDom();
             if (expenseDraftItems.length <= 1) return;
             expenseDraftItems.splice(idx, 1);
             renderExpenseDraftItems();
@@ -3595,22 +3977,47 @@
         function updateExpenseDraftPrice(idx, val) {
             if (!expenseDraftItems[idx]) return;
             expenseDraftItems[idx].price = val;
-            recalcExpenseDraftTotal();
+            recalcExpenseDraftTotal(true);
         }
 
-        function recalcExpenseDraftTotal() {
-            const total = expenseDraftItems.reduce((sum, it) => sum + (Math.max(0, parseInt(it.price, 10) || 0)), 0);
+        function recalcExpenseDraftTotal(skipDomSync) {
+            if (!skipDomSync) syncExpenseDraftFromDom();
+            let total = 0;
+            let pricedCount = 0;
+            expenseDraftItems.forEach(it => {
+                const p = parseCOPAmount(it.price);
+                if (p > 0) pricedCount++;
+                total += p;
+            });
             const totalText = document.getElementById('expense-items-total-text');
+            const countText = document.getElementById('expense-items-count-text');
             const totalInput = document.getElementById('expense-amount');
             if (totalText) totalText.innerText = `$${total.toLocaleString('es-CO')} COP`;
+            if (countText) {
+                countText.innerText = pricedCount > 0
+                    ? `Suma de ${pricedCount} ítem${pricedCount > 1 ? 's' : ''} en COP`
+                    : 'Suma de todos los ítems en COP';
+            }
             if (totalInput) totalInput.value = String(total);
             return total;
         }
 
         function addExpense() {
+            syncExpenseDraftFromDom();
             const date = document.getElementById('expense-date').value || getTodayISO();
-            const invoiceNumber = document.getElementById('expense-invoice').value.trim();
-            const supplier = document.getElementById('expense-supplier').value.trim();
+            const rawInvoice = document.getElementById('expense-invoice').value.trim();
+            const expectedAutoLabel = getNextInvoiceLabel();
+            const invoiceNumber = rawInvoice || expectedAutoLabel;
+
+            const supSel = document.getElementById('expense-supplier-select');
+            const supInput = document.getElementById('expense-supplier');
+            let supplier = '';
+            if (supSel && supSel.value !== '__new__') {
+                supplier = cleanDisplayName(supSel.value);
+            } else if (supInput) {
+                supplier = cleanDisplayName(supInput.value);
+            }
+
             const category = document.getElementById('expense-category').value;
             const generalNote = document.getElementById('expense-desc').value.trim();
             const methodRadio = document.querySelector('input[name="expense_payment_method"]:checked');
@@ -3622,7 +4029,7 @@
                 const name = (it.item || '').trim();
                 const unit = (it.unit || '').trim();
                 const desc = (it.description || '').trim();
-                const price = parseInt(it.price, 10) || 0;
+                const price = parseCOPAmount(it.price);
 
                 if (!name && !unit && !desc && price <= 0) continue;
                 if (!name) {
@@ -3641,15 +4048,31 @@
                 return;
             }
 
+            const savedSupplier = supplier ? upsertSupplier(supplier) : null;
+            const invMatch = invoiceNumber.match(/^factura\s*#?\s*(\d+)$/i);
+            if (invMatch) {
+                const usedNum = parseInt(invMatch[1], 10);
+                if (!isNaN(usedNum) && usedNum >= invoiceCounter) {
+                    invoiceCounter = usedNum + 1;
+                } else {
+                    invoiceCounter += 1;
+                }
+            } else if (!rawInvoice || invoiceNumber.toLowerCase() === expectedAutoLabel.toLowerCase()) {
+                invoiceCounter += 1;
+            } else {
+                invoiceCounter += 1;
+            }
+            saveInvoiceCounter();
+
             const amount = parsedItems.reduce((s, x) => s + x.price, 0);
             const autoSummary = parsedItems.map(x => `${x.item}${x.unit ? ` (${x.unit})` : ''}`).join(', ');
             const description = generalNote ? `${generalNote} — ${autoSummary}` : autoSummary;
 
             expenses.unshift({
-                id: Date.now(),
+                id: generateUniqueId(),
                 date: date,
-                invoiceNumber: invoiceNumber || 'Sin N°',
-                supplier: supplier || 'Proveedor general',
+                invoiceNumber: invoiceNumber,
+                supplier: savedSupplier || supplier || 'Proveedor general',
                 category: category,
                 description: description,
                 note: generalNote,
@@ -3662,17 +4085,18 @@
             saveExpenses();
             renderExpensesList();
 
-            document.getElementById('expense-invoice').value = '';
-            document.getElementById('expense-supplier').value = '';
+            if (supInput) supInput.value = '';
             document.getElementById('expense-desc').value = '';
-            expenseDraftItems = [{ id: Date.now(), item: "", unit: "", description: "", price: "" }];
+            renderExpenseSupplierOptions(savedSupplier || '');
+            syncExpenseInvoiceInput(true);
+            expenseDraftItems = [{ id: generateUniqueId(), item: "", unit: "", description: "", price: "" }];
             renderExpenseDraftItems();
-            showToast(`Factura (${paymentMethod})`, `-$${amount.toLocaleString('es-CO')} (${parsedItems.length} ítem${parsedItems.length > 1 ? 's' : ''})`);
+            showToast(`${invoiceNumber} (${paymentMethod})`, `-$${amount.toLocaleString('es-CO')} (${parsedItems.length} ítem${parsedItems.length > 1 ? 's' : ''})`);
         }
 
         function deleteExpense(id) {
             if (!confirm('¿Eliminar esta factura de gastos?')) return;
-            expenses = expenses.filter(x => x.id !== id);
+            expenses = expenses.filter(x => String(x.id) !== String(id));
             saveExpenses();
             renderExpensesList();
             showToast("Eliminado", "Factura removida de contabilidad.");
@@ -3861,17 +4285,18 @@
             }
 
             if (!client) {
-                const clientName = document.getElementById('sale-client-name').value.trim();
+                const clientName = cleanDisplayName(document.getElementById('sale-client-name').value);
                 const clientPhone = document.getElementById('sale-client-phone').value.trim();
                 if (!clientName) {
                     alert('Selecciona un cliente o escribe el nombre del cliente nuevo.');
                     document.getElementById('sale-client-name').focus();
                     return;
                 }
-                client = clients.find(c => c.name.trim().toLowerCase() === clientName.toLowerCase());
+                const key = normalizeNameKey(clientName);
+                client = clients.find(c => normalizeNameKey(c && c.name) === key);
                 if (!client) {
                     client = {
-                        id: Date.now(),
+                        id: generateUniqueId(),
                         name: clientName,
                         phone: clientPhone,
                         address: '',
@@ -3908,7 +4333,7 @@
             }
 
             clientSales.push({
-                id: Date.now() + 1,
+                id: generateUniqueId(),
                 type: 'sale',
                 clientId: client.id,
                 clientName: client.name,
@@ -3924,6 +4349,7 @@
 
             saveClientSales();
             expandedClientHistories[client.id] = true;
+            highlightedClientId = client.id;
             renderClientSalesList();
             updateAccountingSummary();
 
@@ -3949,15 +4375,15 @@
         }
 
         function openClientPaymentForm(clientId, mode) {
-            const c = clients.find(x => x.id === clientId);
+            const c = clients.find(x => String(x.id) === String(clientId));
             if (!c) return;
-            const ledger = computeClientLedger(clientId);
+            const ledger = computeClientLedger(c.id);
             const payBox = document.getElementById('admin-new-payment-box');
             const titleEl = document.getElementById('payment-form-title');
             if (titleEl) {
                 titleEl.innerText = mode === 'full' ? '✅ Registrar Pago Total de Cuenta' : '💵 Registrar Abono Parcial';
             }
-            document.getElementById('payment-client-id').value = String(clientId);
+            document.getElementById('payment-client-id').value = String(c.id);
             document.getElementById('payment-client-label').innerText = `${c.name} • Saldo pendiente: $${ledger.totalOwed.toLocaleString('es-CO')}`;
             document.getElementById('payment-amount').value = ledger.totalOwed > 0 ? ledger.totalOwed : '';
             document.getElementById('payment-date').value = getTodayISO();
@@ -3977,8 +4403,8 @@
         }
 
         function submitClientPayment() {
-            const clientId = parseInt(document.getElementById('payment-client-id').value, 10);
-            const c = clients.find(x => x.id === clientId);
+            const rawClientId = document.getElementById('payment-client-id').value;
+            const c = clients.find(x => String(x.id) === String(rawClientId));
             if (!c) return;
             const amount = parseInt(document.getElementById('payment-amount').value, 10);
             const date = document.getElementById('payment-date').value || getTodayISO();
@@ -3993,7 +4419,7 @@
             }
 
             clientSales.push({
-                id: Date.now(),
+                id: generateUniqueId(),
                 type: 'payment',
                 clientId: c.id,
                 clientName: c.name,
@@ -4015,13 +4441,13 @@
         }
 
         function settleClientDebt(clientId) {
-            const c = clients.find(x => x.id === clientId);
+            const c = clients.find(x => String(x.id) === String(clientId));
             if (!c) return;
-            const ledger = computeClientLedger(clientId);
+            const ledger = computeClientLedger(c.id);
             if (ledger.totalOwed <= 0) return;
 
             clientSales.push({
-                id: Date.now(),
+                id: generateUniqueId(),
                 type: 'payment',
                 clientId: c.id,
                 clientName: c.name,
@@ -4040,8 +4466,7 @@
         }
 
         function deleteClientMovement(movId) {
-            if (!confirm('¿Eliminar este movimiento del histórico del cliente?')) return;
-            clientSales = clientSales.filter(m => m.id !== movId);
+            clientSales = clientSales.filter(m => String(m.id) !== String(movId));
             saveClientSales();
             renderClientSalesList();
             updateAccountingSummary();
@@ -4049,14 +4474,40 @@
         }
 
         function deleteClientProfile(clientId) {
-            const c = clients.find(x => x.id === clientId);
+            const c = clients.find(x => String(x.id) === String(clientId));
             if (!c) return;
-            if (!confirm(`¿Eliminar a "${c.name}" y todo su histórico de compras/abonos?`)) return;
-            clients = clients.filter(x => x.id !== clientId);
-            clientSales = clientSales.filter(m => m.clientId !== clientId);
+            pendingDeleteClientId = String(c.id);
+            renderClientSalesList();
+        }
+
+        function cancelDeleteClientProfile() {
+            pendingDeleteClientId = null;
+            renderClientSalesList();
+        }
+
+        function confirmDeleteClientProfile(clientId) {
+            const c = clients.find(x => String(x.id) === String(clientId));
+            if (!c) {
+                pendingDeleteClientId = null;
+                renderClientSalesList();
+                return;
+            }
+            const targetKey = normalizeNameKey(c.name);
+            clients = clients.filter(x => String(x.id) !== String(c.id));
+            clientSales = clientSales.filter(m => String(m.clientId) !== String(c.id));
+            scheduledOrders.forEach(o => {
+                if (String(o.clientId) === String(c.id) || (targetKey && normalizeNameKey(o.clientName) === targetKey)) {
+                    o.clientDeleted = true;
+                    o.clientId = null;
+                }
+            });
+            pendingDeleteClientId = null;
+            if (String(highlightedClientId) === String(c.id)) highlightedClientId = null;
             saveClients();
             saveClientSales();
+            saveScheduledOrders();
             renderClientSalesList();
+            initAgendaDefaults();
             updateAccountingSummary();
             showToast("Cliente Eliminado", c.name);
         }
@@ -4067,9 +4518,9 @@
         }
 
         function copyClientStatement(clientId) {
-            const c = clients.find(x => x.id === clientId);
+            const c = clients.find(x => String(x.id) === String(clientId));
             if (!c) return;
-            const ledger = computeClientLedger(clientId);
+            const ledger = computeClientLedger(c.id);
             let txt = `📋 *ESTADO DE CUENTA - LA CASA DEL BUÑUELO*\n`;
             txt += `👤 Cliente: *${c.name}*\n`;
             txt += `═══════════════════════\n`;
@@ -4096,7 +4547,7 @@
         }
 
         function sendClientDebtWhatsApp(clientId) {
-            const c = clients.find(x => x.id === clientId);
+            const c = clients.find(x => String(x.id) === String(clientId));
             if (!c) return;
             const clean = String(c.phone || '').replace(/\D/g, '');
             if (!clean) {
@@ -4153,7 +4604,7 @@
             const sel = document.getElementById('sale-client-select');
             if (sel) {
                 const prev = sel.value;
-                const sortedClients = clients.slice().sort((a, b) => a.name.localeCompare(b.name));
+                const sortedClients = clients.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
                 sel.innerHTML = sortedClients.map(c => `<option value="${c.id}">👤 ${escapeHtml(c.name)}</option>`).join('') +
                     `<option value="__new__">➕ Escribir un cliente nuevo...</option>`;
                 if (prev && (prev === '__new__' || sortedClients.some(c => String(c.id) === String(prev)))) {
@@ -4180,7 +4631,7 @@
                 ledger: computeClientLedger(c.id)
             })).filter(item => {
                 if (q) {
-                    const hay = `${item.client.name} ${item.client.address || ''} ${item.client.notes || ''}`.toLowerCase();
+                    const hay = `${item.client.name || ''} ${item.client.phone || ''} ${item.client.address || ''} ${item.client.notes || ''}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 if (filterMode === 'owed' && item.ledger.totalOwed <= 0) return false;
@@ -4188,16 +4639,49 @@
                 return true;
             });
 
-            rows.sort((a, b) => (b.ledger.totalOwed - a.ledger.totalOwed) || (b.ledger.totalPurchased - a.ledger.totalPurchased) || a.client.name.localeCompare(b.client.name));
+            rows.sort((a, b) => {
+                if (highlightedClientId !== null) {
+                    const aHi = String(a.client.id) === String(highlightedClientId) ? 1 : 0;
+                    const bHi = String(b.client.id) === String(highlightedClientId) ? 1 : 0;
+                    if (aHi !== bHi) return bHi - aHi;
+                }
+                return (b.ledger.totalOwed - a.ledger.totalOwed)
+                    || (b.ledger.totalPurchased - a.ledger.totalPurchased)
+                    || String(a.client.name || '').localeCompare(String(b.client.name || ''));
+            });
+
+            const filterBanner = document.getElementById('clients-filter-banner');
+            const filterBannerText = document.getElementById('clients-filter-banner-text');
+            if (filterBanner && filterBannerText) {
+                if ((q || filterMode !== 'all') && clients.length > 0) {
+                    const filterLabel = filterMode === 'owed' ? 'Solo fiados' : (filterMode === 'paid' ? 'Solo al día' : 'Búsqueda');
+                    filterBannerText.innerText = `Mostrando ${rows.length} de ${clients.length} clientes (${filterLabel})`;
+                    filterBanner.classList.remove('hidden');
+                } else {
+                    filterBanner.classList.add('hidden');
+                }
+            }
 
             if (rows.length === 0) {
-                list.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">No hay clientes registrados. Toca "+ Cliente" para crear uno o "+ Fiado/Venta" para empezar.</div>`;
+                if (clients.length > 0) {
+                    list.innerHTML = `
+                        <div class="text-center py-6 bg-slate-50 border border-slate-200 rounded-2xl px-4 space-y-2">
+                            <p class="text-slate-600 text-xs font-bold">Ningún cliente coincide con el filtro o búsqueda actual (${clients.length} en total).</p>
+                            <button type="button" onclick="resetClientFilters()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-brand-950 text-xs font-black transition">Mostrar todos los clientes (${clients.length})</button>
+                        </div>
+                    `;
+                } else {
+                    list.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">No hay clientes registrados. Toca "+ Cliente" para crear uno o "+ Fiado/Venta" para empezar.</div>`;
+                }
                 return;
             }
 
             list.innerHTML = rows.map(({ client: c, ledger }) => {
+                const cidStr = escapeHtml(String(c.id));
                 const owes = ledger.totalOwed > 0;
                 const isExpanded = !!expandedClientHistories[c.id];
+                const isConfirmingDelete = String(pendingDeleteClientId) === String(c.id);
+                const isHighlighted = String(highlightedClientId) === String(c.id);
                 const badge = owes
                     ? `<span class="text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full">⏳ Debe $${ledger.totalOwed.toLocaleString('es-CO')}</span>`
                     : `<span class="text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full">✅ Al día</span>`;
@@ -4235,7 +4719,7 @@
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     ${amtText}
-                                    <button onclick="deleteClientMovement(${m.id})" class="text-[10px] text-slate-400 hover:text-rose-600 p-1" title="Eliminar movimiento">
+                                    <button type="button" onclick="deleteClientMovement('${escapeHtml(String(m.id))}')" class="text-[10px] text-slate-400 hover:text-rose-600 p-1" title="Eliminar movimiento">
                                         <i class="fa-solid fa-trash-can"></i>
                                     </button>
                                 </div>
@@ -4244,7 +4728,7 @@
                     }).join('');
 
                 return `
-                    <div class="bg-white border ${owes ? 'border-rose-300' : 'border-slate-200'} rounded-2xl p-3 shadow-xs space-y-2">
+                    <div id="client-card-${cidStr}" class="bg-white border ${isHighlighted ? 'border-brand-500 ring-2 ring-amber-200' : (owes ? 'border-rose-300' : 'border-slate-200')} rounded-2xl p-3 shadow-xs space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -4258,27 +4742,42 @@
                                     Comprado: <b>$${ledger.totalPurchased.toLocaleString('es-CO')}</b> • Abonado: <b class="text-emerald-700">$${ledger.totalPaid.toLocaleString('es-CO')}</b>
                                 </p>
                             </div>
-                            ${badge}
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${badge}
+                                <button type="button" onclick="deleteClientProfile('${cidStr}')" class="p-1 text-slate-400 hover:text-rose-600 transition" title="Eliminar cliente">
+                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                </button>
+                            </div>
                         </div>
 
+                        ${isConfirmingDelete ? `
+                            <div class="bg-rose-50 border border-rose-300 rounded-xl p-2 flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold text-rose-950">¿Eliminar a "${escapeHtml(c.name)}" y su histórico?</span>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="confirmDeleteClientProfile('${cidStr}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-black">Sí, eliminar</button>
+                                    <button type="button" onclick="cancelDeleteClientProfile()" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[10px] font-bold">Cancelar</button>
+                                </div>
+                            </div>
+                        ` : ''}
+
                         <div class="flex items-center gap-1 flex-wrap">
-                            <button onclick="openSaleForClient(${c.id})" class="py-1.5 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[10px] font-bold transition">
+                            <button type="button" onclick="openSaleForClient('${cidStr}')" class="py-1.5 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[10px] font-bold transition">
                                 + Fiado / Venta
                             </button>
                             ${owes ? `
-                                <button onclick="openClientPaymentForm(${c.id}, 'full')" class="py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition">
+                                <button type="button" onclick="openClientPaymentForm('${cidStr}', 'full')" class="py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition">
                                     ✅ Ya Pagó
                                 </button>
-                                <button onclick="openClientPaymentForm(${c.id}, 'partial')" class="py-1.5 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black transition">
+                                <button type="button" onclick="openClientPaymentForm('${cidStr}', 'partial')" class="py-1.5 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black transition">
                                     💵 Abonar
                                 </button>
                             ` : ''}
                             ${owes && c.phone ? `
-                                <button onclick="sendClientDebtWhatsApp(${c.id})" class="py-1.5 px-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-brand-950 text-[10px] font-bold flex items-center gap-1 transition">
+                                <button type="button" onclick="sendClientDebtWhatsApp('${cidStr}')" class="py-1.5 px-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-brand-950 text-[10px] font-bold flex items-center gap-1 transition">
                                     <i class="fa-brands fa-whatsapp text-emerald-600"></i> Cobrar
                                 </button>
                             ` : ''}
-                            <button onclick="toggleClientHistory(${c.id})" class="ml-auto py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">
+                            <button type="button" onclick="toggleClientHistory('${cidStr}')" class="ml-auto py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">
                                 ${isExpanded ? '▲ Ocultar' : `📋 Histórico (${ledger.timeline.length})`}
                             </button>
                         </div>
@@ -4288,13 +4787,13 @@
                                 <div class="flex items-center justify-between gap-2 pb-1">
                                     <span class="text-[10px] font-black text-slate-700 uppercase tracking-wide">Histórico de Cuenta</span>
                                     <div class="flex items-center gap-1.5">
-                                        <button onclick="toggleClientType(${c.id})" class="text-[9px] font-bold bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-lg text-indigo-900 hover:bg-indigo-100">
+                                        <button type="button" onclick="toggleClientType('${cidStr}')" class="text-[9px] font-bold bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-lg text-indigo-900 hover:bg-indigo-100">
                                             ${c.clientType === 'distribuidor' ? 'Pasar a Final' : 'Pasar a Distrib.'}
                                         </button>
-                                        <button onclick="copyClientStatement(${c.id})" class="text-[9px] font-bold bg-white border border-slate-200 px-2 py-1 rounded-lg text-slate-700 hover:bg-amber-50">
+                                        <button type="button" onclick="copyClientStatement('${cidStr}')" class="text-[9px] font-bold bg-white border border-slate-200 px-2 py-1 rounded-lg text-slate-700 hover:bg-amber-50">
                                             <i class="fa-solid fa-copy"></i> Copiar Cuenta
                                         </button>
-                                        <button onclick="deleteClientProfile(${c.id})" class="text-[9px] font-bold text-rose-600 hover:underline px-1">
+                                        <button type="button" onclick="deleteClientProfile('${cidStr}')" class="text-[9px] font-bold text-rose-600 hover:underline px-1">
                                             Eliminar Cliente
                                         </button>
                                     </div>
@@ -4308,17 +4807,7 @@
         }
 
         // --- Agenda de Pedidos Programados ---
-        let scheduledOrders = [];
-        try {
-            const savedSched = localStorage.getItem('casa_bunuelo_scheduled_orders');
-            if (savedSched) scheduledOrders = JSON.parse(savedSched);
-        } catch (e) { scheduledOrders = []; }
-
         let openDeliverOrderId = null;
-
-        function saveScheduledOrders() {
-            safeStorageSet('casa_bunuelo_scheduled_orders', JSON.stringify(scheduledOrders));
-        }
 
         function getTomorrowISO() {
             const d = new Date();
@@ -4337,7 +4826,7 @@
             const sel = document.getElementById('sched-client-select');
             if (sel) {
                 const prev = sel.value;
-                const sortedClients = clients.slice().sort((a, b) => a.name.localeCompare(b.name));
+                const sortedClients = clients.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
                 sel.innerHTML = sortedClients.map(c => `<option value="${c.id}">👤 ${escapeHtml(c.name)}</option>`).join('') +
                     `<option value="__new__">➕ Escribir un cliente nuevo...</option>`;
                 if (prev && (prev === '__new__' || sortedClients.some(c => String(c.id) === String(prev)))) {
@@ -4431,11 +4920,13 @@
                     document.getElementById('sched-client-name').focus();
                     return;
                 }
-                client = clients.find(c => c.name.trim().toLowerCase() === name.toLowerCase());
+                const cleanSchedName = cleanDisplayName(name);
+                const schedKey = normalizeNameKey(cleanSchedName);
+                client = clients.find(c => normalizeNameKey(c && c.name) === schedKey);
                 if (!client) {
                     client = {
-                        id: Date.now(),
-                        name: name,
+                        id: generateUniqueId(),
+                        name: cleanSchedName,
                         phone: phone,
                         address: document.getElementById('sched-address').value.trim(),
                         notes: '',
