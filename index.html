@@ -725,23 +725,29 @@
                 <!-- Authenticated Controls -->
                 <div id="admin-controls-screen" class="hidden space-y-3">
                     
-                    <!-- Segmented Tabs: Menú, Paila, Gastos, Clientes -->
-                    <div class="grid grid-cols-4 bg-slate-100 p-1 rounded-2xl gap-1">
-                        <button onclick="switchAdminTab('products')" id="admin-tab-btn-products" class="py-1.5 px-1 rounded-xl text-[11px] font-extrabold transition flex flex-col sm:flex-row items-center justify-center gap-1 bg-white text-brand-950 shadow-xs">
-                            <i class="fa-solid fa-tags text-amber-600"></i>
+                    <!-- Segmented Tabs: Menú, Paila, Agenda, Gastos, Clientes -->
+                    <div class="grid grid-cols-5 bg-slate-100 p-1 rounded-2xl gap-1">
+                        <button onclick="switchAdminTab('products')" id="admin-tab-btn-products" class="py-1.5 px-1 rounded-xl text-[10px] font-extrabold transition flex flex-col items-center justify-center gap-0.5 bg-white text-brand-950 shadow-xs">
+                            <i class="fa-solid fa-tags text-amber-600 text-xs"></i>
                             <span>Menú</span>
                         </button>
-                        <button onclick="switchAdminTab('flash')" id="admin-tab-btn-flash" class="py-1.5 px-1 rounded-xl text-[11px] font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
-                            <i class="fa-solid fa-fire text-amber-600"></i>
+                        <button onclick="switchAdminTab('flash')" id="admin-tab-btn-flash" class="py-1.5 px-1 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-fire text-amber-600 text-xs"></i>
                             <span>Paila</span>
                         </button>
-                        <button onclick="switchAdminTab('expenses')" id="admin-tab-btn-expenses" class="py-1.5 px-1 rounded-xl text-[11px] font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
-                            <i class="fa-solid fa-receipt text-amber-600"></i>
+                        <button onclick="switchAdminTab('agenda')" id="admin-tab-btn-agenda" class="relative py-1.5 px-1 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-calendar-days text-amber-600 text-xs"></i>
+                            <span>Agenda</span>
+                            <span id="admin-agenda-badge" class="hidden absolute top-0.5 right-0.5 bg-amber-600 text-white text-[8px] font-black px-1 rounded-full leading-tight">0</span>
+                        </button>
+                        <button onclick="switchAdminTab('expenses')" id="admin-tab-btn-expenses" class="py-1.5 px-1 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-receipt text-amber-600 text-xs"></i>
                             <span>Gastos</span>
                         </button>
-                        <button onclick="switchAdminTab('clients')" id="admin-tab-btn-clients" class="py-1.5 px-1 rounded-xl text-[11px] font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-600 hover:text-slate-900">
-                            <i class="fa-solid fa-users text-amber-600"></i>
+                        <button onclick="switchAdminTab('clients')" id="admin-tab-btn-clients" class="relative py-1.5 px-1 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-slate-900">
+                            <i class="fa-solid fa-users text-amber-600 text-xs"></i>
                             <span>Clientes</span>
+                            <span id="admin-debtors-badge" class="hidden absolute top-0.5 right-0.5 bg-rose-600 text-white text-[8px] font-black px-1 rounded-full leading-tight">0</span>
                         </button>
                     </div>
 
@@ -922,6 +928,139 @@
                         </div>
                     </div>
 
+                    <!-- TAB: AGENDA / PEDIDOS PROGRAMADOS -->
+                    <div id="admin-view-agenda" class="hidden space-y-3">
+                        <div class="grid grid-cols-3 gap-1.5 text-center">
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+                                <span class="text-[9px] font-bold text-amber-900 block uppercase">Pendientes</span>
+                                <span id="agenda-count-pending" class="text-xs font-black text-brand-950 block mt-0.5">0</span>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-2">
+                                <span class="text-[9px] font-bold text-rose-800 block uppercase">Hoy / Mañana</span>
+                                <span id="agenda-count-soon" class="text-xs font-black text-rose-950 block mt-0.5">0</span>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                                <span class="text-[9px] font-bold text-emerald-800 block uppercase">Agendado</span>
+                                <span id="agenda-total-amount" class="text-xs font-black text-emerald-950 block mt-0.5">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h4 class="font-extrabold text-xs text-slate-900">Agenda de Pedidos Programados</h4>
+                                <p class="text-[10px] text-slate-500">Programa pedidos con días de antelación y fecha exacta.</p>
+                            </div>
+                            <button onclick="toggleAgendaForm()" class="bg-brand-800 hover:bg-brand-900 text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl flex items-center gap-1 shadow-xs transition active:scale-95 shrink-0">
+                                <i class="fa-solid fa-calendar-plus text-[9px]"></i>
+                                <span>Agendar</span>
+                            </button>
+                        </div>
+
+                        <!-- Form: Agendar Pedido -->
+                        <div id="admin-new-agenda-box" class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-brand-950">📅 Nuevo Pedido Programado</span>
+                                <button onclick="toggleAgendaForm()" class="text-xs text-slate-400 hover:text-slate-600">&times;</button>
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Cliente *</label>
+                                <select id="sched-client-select" onchange="handleSchedClientSelectChange()" class="w-full text-xs font-bold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                    <option value="__new__">➕ Escribir un cliente nuevo...</option>
+                                </select>
+                            </div>
+
+                            <div id="sched-new-client-fields" class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Nombre del Cliente *</label>
+                                    <input type="text" id="sched-client-name" placeholder="Ej: Doña Luz" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Celular WhatsApp (Opc.)</label>
+                                    <input type="tel" id="sched-client-phone" placeholder="Ej: 3101234567" maxlength="10" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">¿Para qué fecha? *</label>
+                                    <input type="date" id="sched-date" class="w-full text-xs font-bold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Hora de entrega *</label>
+                                    <input type="time" id="sched-time" value="08:00" class="w-full text-xs font-bold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Qué pidió / Detalle *</label>
+                                <input type="text" id="sched-detail" placeholder="Ej: 2 Cajas Noveneras + 5 de arequipe" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Valor Total (COP) *</label>
+                                    <input type="number" id="sched-amount" placeholder="Ej: 50000" min="1" step="100" class="w-full text-xs font-black bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Anticipo / Abono (Opc.)</label>
+                                    <input type="number" id="sched-deposit" placeholder="0" min="0" step="100" oninput="toggleSchedDepositMethod()" class="w-full text-xs font-bold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            </div>
+
+                            <div id="sched-deposit-method-box" class="hidden space-y-1">
+                                <label class="block text-[9px] font-bold text-slate-600">¿En qué dio el anticipo?</label>
+                                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sched_deposit_method" value="Efectivo" checked class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-100 text-center font-bold">💵 Efectivo</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sched_deposit_method" value="Nequi" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-purple-600 peer-checked:bg-purple-100 text-center font-bold">🟣 Nequi</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sched_deposit_method" value="Daviplata" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-red-600 peer-checked:bg-red-100 text-center font-bold">🔴 Daviplata</div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Entrega</label>
+                                    <select id="sched-delivery-type" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none">
+                                        <option value="domicilio">🛵 A Domicilio</option>
+                                        <option value="recoger">🛍️ Recoge en Punto</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Barrio / Dirección (Opc.)</label>
+                                    <input type="text" id="sched-address" placeholder="Ej: Villa Gladis Cra 94" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            </div>
+
+                            <button onclick="addScheduledOrder()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-black shadow-xs transition active:scale-95">
+                                Dejar Pedido Programado
+                            </button>
+                        </div>
+
+                        <!-- Filter & Search -->
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="agenda-search" oninput="renderScheduledOrders()" placeholder="Buscar pedido o cliente..." class="flex-1 bg-slate-100 text-xs px-3 py-1.5 rounded-xl outline-none focus:bg-white focus:ring-1 focus:ring-brand-500 border border-transparent focus:border-amber-300">
+                            <select id="agenda-filter" onchange="renderScheduledOrders()" class="bg-slate-100 text-[11px] font-bold px-2 py-1.5 rounded-xl outline-none">
+                                <option value="pending">⏳ Pendientes</option>
+                                <option value="delivered">✅ Entregados</option>
+                                <option value="all">Todos</option>
+                            </select>
+                        </div>
+
+                        <!-- Scheduled Orders List -->
+                        <div id="admin-agenda-list" class="space-y-2.5">
+                            <!-- Populated by renderScheduledOrders() -->
+                        </div>
+                    </div>
+
                     <!-- TAB 3: CONTABILIDAD / GASTOS POR FACTURA -->
                     <div id="admin-view-expenses" class="hidden space-y-3">
                         <!-- Resumen Contable -->
@@ -1044,6 +1183,21 @@
                             </div>
                         </div>
 
+                        <!-- Desglose Efectivo / Nequi / Daviplata -->
+                        <div id="clients-payment-breakdown" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-slate-700 flex items-center justify-around flex-wrap gap-1">
+                            <span>💵 Efectivo: $0</span>
+                            <span>•</span>
+                            <span>🟣 Nequi: $0</span>
+                            <span>•</span>
+                            <span>🔴 Daviplata: $0</span>
+                        </div>
+
+                        <!-- Aviso de fiados activos -->
+                        <div id="clients-active-debtors-banner" class="hidden bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                            <span id="clients-active-debtors-text" class="text-[10px] font-bold text-rose-900 leading-snug"></span>
+                            <button onclick="filterDebtorsOnly()" class="text-[10px] font-black bg-rose-600 text-white px-2.5 py-1 rounded-lg shrink-0">Ver</button>
+                        </div>
+
                         <div class="flex items-center justify-between gap-2">
                             <div>
                                 <h4 class="font-extrabold text-xs text-slate-900">Clientes, Fiados y Estado de Cuenta</h4>
@@ -1138,17 +1292,35 @@
 
                             <div class="grid grid-cols-2 gap-2 text-xs pt-0.5">
                                 <label class="cursor-pointer">
-                                    <input type="radio" name="sale_paid_status" value="owed" checked class="peer sr-only">
+                                    <input type="radio" name="sale_paid_status" value="owed" checked onchange="toggleSalePaymentMethodBox()" class="peer sr-only">
                                     <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-rose-600 peer-checked:bg-rose-100 peer-checked:text-rose-950 text-center font-bold">
                                         ⏳ Fiado (A su cuenta)
                                     </div>
                                 </label>
                                 <label class="cursor-pointer">
-                                    <input type="radio" name="sale_paid_status" value="paid" class="peer sr-only">
+                                    <input type="radio" name="sale_paid_status" value="paid" onchange="toggleSalePaymentMethodBox()" class="peer sr-only">
                                     <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-100 peer-checked:text-emerald-950 text-center font-bold">
                                         ✅ Ya me pagó
                                     </div>
                                 </label>
+                            </div>
+
+                            <div id="sale-payment-method-box" class="hidden space-y-1">
+                                <label class="block text-[9px] font-bold text-slate-600">¿Cómo pagó?</label>
+                                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sale_payment_method" value="Efectivo" checked class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-100 peer-checked:text-emerald-950 text-center font-bold">💵 Efectivo</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sale_payment_method" value="Nequi" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-purple-600 peer-checked:bg-purple-100 peer-checked:text-purple-950 text-center font-bold">🟣 Nequi</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sale_payment_method" value="Daviplata" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-red-600 peer-checked:bg-red-100 peer-checked:text-red-950 text-center font-bold">🔴 Daviplata</div>
+                                    </label>
+                                </div>
                             </div>
 
                             <button onclick="addClientSale()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition active:scale-95">
@@ -1160,7 +1332,7 @@
                         <div id="admin-new-payment-box" class="hidden bg-blue-50/80 border border-blue-200 rounded-2xl p-3 space-y-2">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <span class="text-xs font-black text-blue-950 block">💵 Registrar Abono o Pago</span>
+                                    <span id="payment-form-title" class="text-xs font-black text-blue-950 block">💵 Registrar Pago o Abono</span>
                                     <span id="payment-client-label" class="text-[10px] font-bold text-blue-800">Cliente</span>
                                 </div>
                                 <button onclick="closeClientPaymentForm()" class="text-xs text-slate-400 hover:text-slate-600">&times;</button>
@@ -1169,22 +1341,40 @@
 
                             <div class="grid grid-cols-2 gap-2 text-xs">
                                 <div>
-                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Valor que abona (COP) *</label>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Valor pagado (COP) *</label>
                                     <input type="number" id="payment-amount" min="1" step="100" class="w-full text-xs font-black bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-blue-500">
                                 </div>
                                 <div>
-                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Fecha *</label>
+                                    <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Fecha de Pago *</label>
                                     <input type="date" id="payment-date" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-blue-500">
                                 </div>
                             </div>
 
                             <div>
-                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Medio / Nota</label>
-                                <input type="text" id="payment-note" placeholder="Ej: Abono en Nequi / Efectivo" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-blue-500">
+                                <label class="block text-[9px] font-bold text-slate-600 mb-1">¿Cómo pagó? *</label>
+                                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="client_payment_method" value="Efectivo" checked class="peer sr-only">
+                                        <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-100 peer-checked:text-emerald-950 text-center font-bold">💵 Efectivo</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="client_payment_method" value="Nequi" class="peer sr-only">
+                                        <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-purple-600 peer-checked:bg-purple-100 peer-checked:text-purple-950 text-center font-bold">🟣 Nequi</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="client_payment_method" value="Daviplata" class="peer sr-only">
+                                        <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-red-600 peer-checked:bg-red-100 peer-checked:text-red-950 text-center font-bold">🔴 Daviplata</div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Nota (Opcional)</label>
+                                <input type="text" id="payment-note" placeholder="Ej: Pago completo / Abono parcial" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
 
                             <button onclick="submitClientPayment()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-xs transition active:scale-95">
-                                Confirmar Abono / Pago
+                                Guardar Pago
                             </button>
                         </div>
 
@@ -2291,6 +2481,8 @@
             if (adminUnlocked) {
                 document.getElementById('admin-pin-screen').classList.add('hidden');
                 document.getElementById('admin-controls-screen').classList.remove('hidden');
+                updateClientsSummary();
+                updateAgendaBadge();
                 switchAdminTab(activeAdminTab || 'products');
                 updateAdminControlsView();
             } else {
@@ -2314,6 +2506,8 @@
                 safeStorageSet('casa_bunuelo_admin_unlocked', 'true');
                 document.getElementById('admin-pin-screen').classList.add('hidden');
                 document.getElementById('admin-controls-screen').classList.remove('hidden');
+                updateClientsSummary();
+                updateAgendaBadge();
                 switchAdminTab(activeAdminTab || 'products');
                 updateAdminControlsView();
             } else {
@@ -2338,7 +2532,7 @@
         }
 
         function switchAdminTab(tab) {
-            const validTabs = ['products', 'flash', 'expenses', 'clients'];
+            const validTabs = ['products', 'flash', 'agenda', 'expenses', 'clients'];
             if (!validTabs.includes(tab)) tab = 'products';
             activeAdminTab = tab;
             safeStorageSet('casa_bunuelo_admin_tab', tab);
@@ -2347,10 +2541,10 @@
                 const btn = document.getElementById(`admin-tab-btn-${t}`);
                 const view = document.getElementById(`admin-view-${t}`);
                 if (t === tab) {
-                    if (btn) btn.className = "py-1.5 px-1 rounded-xl text-[11px] font-extrabold transition flex flex-col sm:flex-row items-center justify-center gap-1 bg-white text-brand-950 shadow-xs";
+                    if (btn) btn.className = "relative py-1.5 px-1 rounded-xl text-[10px] font-extrabold transition flex flex-col items-center justify-center gap-0.5 bg-white text-brand-950 shadow-xs";
                     if (view) view.classList.remove('hidden');
                 } else {
-                    if (btn) btn.className = "py-1.5 px-1 rounded-xl text-[11px] font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-600 hover:text-slate-900";
+                    if (btn) btn.className = "relative py-1.5 px-1 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-slate-900";
                     if (view) view.classList.add('hidden');
                 }
             });
@@ -2359,6 +2553,9 @@
                 renderAdminProductsList();
             } else if (tab === 'flash') {
                 updateAdminControlsView();
+            } else if (tab === 'agenda') {
+                initAgendaDefaults();
+                renderScheduledOrders();
             } else if (tab === 'expenses') {
                 initAccountingDefaults();
                 renderExpensesList();
@@ -2826,13 +3023,52 @@
             let totalSold = 0;
             let totalPaid = 0;
             let totalOwed = 0;
+            let debtorCount = 0;
+            const byMethod = { Efectivo: 0, Nequi: 0, Daviplata: 0 };
+
             clients.forEach(c => {
                 const l = computeClientLedger(c.id);
                 totalSold += l.totalPurchased;
                 totalPaid += l.totalPaid;
                 totalOwed += l.totalOwed;
+                if (l.totalOwed > 0) debtorCount++;
+                l.timeline.forEach(m => {
+                    if (m.type === 'payment' || m.paid) {
+                        const method = m.paymentMethod || (String(m.detail || '').toLowerCase().includes('nequi') ? 'Nequi' : (String(m.detail || '').toLowerCase().includes('daviplata') ? 'Daviplata' : 'Efectivo'));
+                        byMethod[method] = (byMethod[method] || 0) + (Number(m.amount) || 0);
+                    }
+                });
             });
-            return { totalSold, totalPaid, totalOwed };
+            return { totalSold, totalPaid, totalOwed, debtorCount, byMethod };
+        }
+
+        function toggleSalePaymentMethodBox() {
+            const statusRadio = document.querySelector('input[name="sale_paid_status"]:checked');
+            const box = document.getElementById('sale-payment-method-box');
+            if (!box) return;
+            if (statusRadio && statusRadio.value === 'paid') {
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        function filterDebtorsOnly() {
+            const filter = document.getElementById('client-sales-filter');
+            if (filter) {
+                filter.value = 'owed';
+                renderClientSalesList();
+            }
+        }
+
+        function formatPaymentMethodBadge(method) {
+            if (method === 'Nequi') {
+                return `<span class="text-[9px] font-bold bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded-md">🟣 Nequi</span>`;
+            }
+            if (method === 'Daviplata') {
+                return `<span class="text-[9px] font-bold bg-red-100 text-red-900 px-1.5 py-0.5 rounded-md">🔴 Daviplata</span>`;
+            }
+            return `<span class="text-[9px] font-bold bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded-md">💵 Efectivo</span>`;
         }
 
         function initAccountingDefaults() {
@@ -3058,9 +3294,9 @@
             });
             clientSales.forEach(s => {
                 if (s.type === 'payment') {
-                    rows.push(['ABONO', s.date, s.clientName, s.clientPhone || '', s.detail || 'Abono a cuenta', 'Cobrado', Number(s.amount) || 0]);
+                    rows.push(['ABONO', s.date, s.clientName, s.paymentMethod || 'Efectivo', s.detail || 'Abono a cuenta', 'Cobrado', Number(s.amount) || 0]);
                 } else {
-                    rows.push(['VENTA', s.date, s.clientName, s.clientPhone || '', s.detail, s.paid ? 'Pagado' : 'Fiado', Number(s.amount) || 0]);
+                    rows.push(['VENTA', s.date, s.clientName, s.paid ? (s.paymentMethod || 'Efectivo') : 'Fiado', s.detail, s.paid ? 'Pagado' : 'Fiado', Number(s.amount) || 0]);
                 }
             });
             const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
@@ -3116,6 +3352,8 @@
             const date = document.getElementById('sale-date').value || getTodayISO();
             const statusRadio = document.querySelector('input[name="sale_paid_status"]:checked');
             const paid = statusRadio ? statusRadio.value === 'paid' : false;
+            const methodRadio = document.querySelector('input[name="sale_payment_method"]:checked');
+            const paymentMethod = paid ? (methodRadio ? methodRadio.value : 'Efectivo') : '';
 
             if (!detail) {
                 alert('Escribe qué compró el cliente.');
@@ -3138,6 +3376,7 @@
                 detail: detail,
                 amount: amount,
                 paid: paid,
+                paymentMethod: paymentMethod,
                 createdAt: new Date().toISOString()
             });
 
@@ -3163,23 +3402,31 @@
             }
             const owedRadio = document.querySelector('input[name="sale_paid_status"][value="owed"]');
             if (owedRadio) owedRadio.checked = true;
+            toggleSalePaymentMethodBox();
             box?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             document.getElementById('sale-detail')?.focus();
         }
 
-        function openClientPaymentForm(clientId) {
+        function openClientPaymentForm(clientId, mode) {
             const c = clients.find(x => x.id === clientId);
             if (!c) return;
             const ledger = computeClientLedger(clientId);
             const payBox = document.getElementById('admin-new-payment-box');
+            const titleEl = document.getElementById('payment-form-title');
+            if (titleEl) {
+                titleEl.innerText = mode === 'full' ? '✅ Registrar Pago Total de Cuenta' : '💵 Registrar Abono Parcial';
+            }
             document.getElementById('payment-client-id').value = String(clientId);
             document.getElementById('payment-client-label').innerText = `${c.name} • Saldo pendiente: $${ledger.totalOwed.toLocaleString('es-CO')}`;
             document.getElementById('payment-amount').value = ledger.totalOwed > 0 ? ledger.totalOwed : '';
             document.getElementById('payment-date').value = getTodayISO();
-            document.getElementById('payment-note').value = 'Abono / Pago de cuenta';
+            document.getElementById('payment-note').value = mode === 'full' ? 'Pago total de cuenta' : 'Abono a cuenta';
             if (payBox) {
                 payBox.classList.remove('hidden');
                 payBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                if (mode === 'partial') {
+                    document.getElementById('payment-amount')?.focus();
+                }
             }
         }
 
@@ -3194,10 +3441,12 @@
             if (!c) return;
             const amount = parseInt(document.getElementById('payment-amount').value, 10);
             const date = document.getElementById('payment-date').value || getTodayISO();
-            const note = document.getElementById('payment-note').value.trim() || 'Abono a cuenta';
+            const methodRadio = document.querySelector('input[name="client_payment_method"]:checked');
+            const paymentMethod = methodRadio ? methodRadio.value : 'Efectivo';
+            const note = document.getElementById('payment-note').value.trim() || `Pago en ${paymentMethod}`;
 
             if (isNaN(amount) || amount <= 0) {
-                alert('Ingresa el valor del abono o pago (mayor a 0).');
+                alert('Ingresa el valor pagado (mayor a 0).');
                 document.getElementById('payment-amount').focus();
                 return;
             }
@@ -3212,6 +3461,7 @@
                 detail: note,
                 amount: amount,
                 paid: true,
+                paymentMethod: paymentMethod,
                 createdAt: new Date().toISOString()
             });
 
@@ -3220,7 +3470,7 @@
             closeClientPaymentForm();
             renderClientSalesList();
             updateAccountingSummary();
-            showToast("Abono Registrado", `${c.name} abonó $${amount.toLocaleString('es-CO')}`);
+            showToast(`Pago (${paymentMethod})`, `${c.name} pagó $${amount.toLocaleString('es-CO')}`);
         }
 
         function settleClientDebt(clientId) {
@@ -3283,10 +3533,11 @@
             txt += `👤 Cliente: *${c.name}*\n`;
             txt += `═══════════════════════\n`;
             ledger.timeline.forEach(m => {
+                const pm = m.paymentMethod ? ` [${m.paymentMethod}]` : '';
                 if (m.type === 'payment') {
-                    txt += `• ${m.date} | 💵 Abono (${m.detail}): -$${Number(m.amount).toLocaleString('es-CO')} → Saldo: $${m.runningDebtAfter.toLocaleString('es-CO')}\n`;
+                    txt += `• ${m.date} | 💵 Pago${pm} (${m.detail}): -$${Number(m.amount).toLocaleString('es-CO')} → Saldo: $${m.runningDebtAfter.toLocaleString('es-CO')}\n`;
                 } else if (m.paid) {
-                    txt += `• ${m.date} | ✅ Compra pagada (${m.detail}): $${Number(m.amount).toLocaleString('es-CO')}\n`;
+                    txt += `• ${m.date} | ✅ Compra pagada${pm} (${m.detail}): $${Number(m.amount).toLocaleString('es-CO')}\n`;
                 } else {
                     txt += `• ${m.date} | ⏳ Fiado (${m.detail}): +$${Number(m.amount).toLocaleString('es-CO')} → Saldo: $${m.runningDebtAfter.toLocaleString('es-CO')}\n`;
                 }
@@ -3325,6 +3576,38 @@
             if (soldEl) soldEl.innerText = `$${portfolio.totalSold.toLocaleString('es-CO')}`;
             if (paidEl) paidEl.innerText = `$${portfolio.totalPaid.toLocaleString('es-CO')}`;
             if (owedEl) owedEl.innerText = `$${portfolio.totalOwed.toLocaleString('es-CO')}`;
+
+            const breakdownEl = document.getElementById('clients-payment-breakdown');
+            if (breakdownEl) {
+                breakdownEl.innerHTML = `
+                    <span>💵 Efectivo: $${(portfolio.byMethod.Efectivo || 0).toLocaleString('es-CO')}</span>
+                    <span>•</span>
+                    <span>🟣 Nequi: $${(portfolio.byMethod.Nequi || 0).toLocaleString('es-CO')}</span>
+                    <span>•</span>
+                    <span>🔴 Daviplata: $${(portfolio.byMethod.Daviplata || 0).toLocaleString('es-CO')}</span>
+                `;
+            }
+
+            const tabBadge = document.getElementById('admin-debtors-badge');
+            if (tabBadge) {
+                if (portfolio.debtorCount > 0) {
+                    tabBadge.innerText = portfolio.debtorCount;
+                    tabBadge.classList.remove('hidden');
+                } else {
+                    tabBadge.classList.add('hidden');
+                }
+            }
+
+            const debtorsBanner = document.getElementById('clients-active-debtors-banner');
+            const debtorsText = document.getElementById('clients-active-debtors-text');
+            if (debtorsBanner && debtorsText) {
+                if (portfolio.debtorCount > 0) {
+                    debtorsText.innerText = `⏳ Tienes ${portfolio.debtorCount} cliente${portfolio.debtorCount > 1 ? 's' : ''} con fiado activo ($${portfolio.totalOwed.toLocaleString('es-CO')} por cobrar).`;
+                    debtorsBanner.classList.remove('hidden');
+                } else {
+                    debtorsBanner.classList.add('hidden');
+                }
+            }
 
             const sel = document.getElementById('sale-client-select');
             if (sel) {
@@ -3389,10 +3672,11 @@
                     : timelineDesc.map(m => {
                         const isPay = m.type === 'payment';
                         const iconBadge = isPay
-                            ? `<span class="text-[9px] font-black bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded-md">💵 Abono</span>`
+                            ? `<span class="text-[9px] font-black bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded-md">💵 Pago</span>`
                             : (m.paid
                                 ? `<span class="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-md">✅ Pagado</span>`
                                 : `<span class="text-[9px] font-black bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded-md">⏳ Fiado</span>`);
+                        const methodBadge = (isPay || m.paid) ? formatPaymentMethodBadge(m.paymentMethod || 'Efectivo') : '';
                         const amtText = isPay
                             ? `<span class="font-black text-blue-700">-$${Number(m.amount).toLocaleString('es-CO')}</span>`
                             : `<span class="font-black ${m.paid ? 'text-emerald-700' : 'text-rose-700'}">${m.paid ? '' : '+'}$${Number(m.amount).toLocaleString('es-CO')}</span>`;
@@ -3402,6 +3686,7 @@
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-1 flex-wrap">
                                         ${iconBadge}
+                                        ${methodBadge}
                                         <span class="text-[9px] text-slate-400 font-semibold">${escapeHtml(m.date)}</span>
                                     </div>
                                     <p class="font-semibold text-slate-800 truncate mt-0.5">${escapeHtml(m.detail)}</p>
@@ -3435,11 +3720,11 @@
                                 + Fiado / Venta
                             </button>
                             ${owes ? `
-                                <button onclick="openClientPaymentForm(${c.id})" class="py-1.5 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black transition">
-                                    💵 Abonar
+                                <button onclick="openClientPaymentForm(${c.id}, 'full')" class="py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition">
+                                    ✅ Ya Pagó
                                 </button>
-                                <button onclick="settleClientDebt(${c.id})" class="py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition" title="Saldar toda la deuda">
-                                    ✅ Saldar
+                                <button onclick="openClientPaymentForm(${c.id}, 'partial')" class="py-1.5 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black transition">
+                                    💵 Abonar
                                 </button>
                             ` : ''}
                             ${owes && c.phone ? `
@@ -3466,6 +3751,401 @@
                                     </div>
                                 </div>
                                 ${historyHtml}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Agenda de Pedidos Programados ---
+        let scheduledOrders = [];
+        try {
+            const savedSched = localStorage.getItem('casa_bunuelo_scheduled_orders');
+            if (savedSched) scheduledOrders = JSON.parse(savedSched);
+        } catch (e) { scheduledOrders = []; }
+
+        let openDeliverOrderId = null;
+
+        function saveScheduledOrders() {
+            safeStorageSet('casa_bunuelo_scheduled_orders', JSON.stringify(scheduledOrders));
+        }
+
+        function getTomorrowISO() {
+            const d = new Date();
+            d.setDate(d.getDate() + 1);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function initAgendaDefaults() {
+            const dateEl = document.getElementById('sched-date');
+            if (dateEl && !dateEl.value) {
+                dateEl.value = getTomorrowISO();
+            }
+            const sel = document.getElementById('sched-client-select');
+            if (sel) {
+                const prev = sel.value;
+                const sortedClients = clients.slice().sort((a, b) => a.name.localeCompare(b.name));
+                sel.innerHTML = sortedClients.map(c => `<option value="${c.id}">👤 ${escapeHtml(c.name)}</option>`).join('') +
+                    `<option value="__new__">➕ Escribir un cliente nuevo...</option>`;
+                if (prev && (prev === '__new__' || sortedClients.some(c => String(c.id) === String(prev)))) {
+                    sel.value = prev;
+                } else if (sortedClients.length > 0) {
+                    sel.value = String(sortedClients[0].id);
+                } else {
+                    sel.value = '__new__';
+                }
+                handleSchedClientSelectChange();
+            }
+        }
+
+        function toggleAgendaForm() {
+            const box = document.getElementById('admin-new-agenda-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function handleSchedClientSelectChange() {
+            const sel = document.getElementById('sched-client-select');
+            const newFields = document.getElementById('sched-new-client-fields');
+            const addrInput = document.getElementById('sched-address');
+            if (!sel || !newFields) return;
+            if (sel.value === '__new__') {
+                newFields.classList.remove('hidden');
+            } else {
+                newFields.classList.add('hidden');
+                const c = clients.find(x => String(x.id) === String(sel.value));
+                if (c && c.address && addrInput && !addrInput.value) {
+                    addrInput.value = c.address;
+                }
+            }
+        }
+
+        function toggleSchedDepositMethod() {
+            const dep = parseInt(document.getElementById('sched-deposit')?.value, 10) || 0;
+            const box = document.getElementById('sched-deposit-method-box');
+            if (!box) return;
+            if (dep > 0) box.classList.remove('hidden');
+            else box.classList.add('hidden');
+        }
+
+        function addScheduledOrder() {
+            const sel = document.getElementById('sched-client-select');
+            const selectedVal = sel ? sel.value : '__new__';
+            let client = null;
+
+            if (selectedVal && selectedVal !== '__new__') {
+                client = clients.find(c => String(c.id) === String(selectedVal));
+            }
+            if (!client) {
+                const name = document.getElementById('sched-client-name').value.trim();
+                const phone = document.getElementById('sched-client-phone').value.trim();
+                if (!name) {
+                    alert('Selecciona o escribe el nombre del cliente.');
+                    document.getElementById('sched-client-name').focus();
+                    return;
+                }
+                client = clients.find(c => c.name.trim().toLowerCase() === name.toLowerCase());
+                if (!client) {
+                    client = {
+                        id: Date.now(),
+                        name: name,
+                        phone: phone,
+                        address: document.getElementById('sched-address').value.trim(),
+                        notes: '',
+                        createdAt: new Date().toISOString()
+                    };
+                    clients.unshift(client);
+                    saveClients();
+                }
+            }
+
+            const deliveryDate = document.getElementById('sched-date').value;
+            const deliveryTime = document.getElementById('sched-time').value || '08:00';
+            const detail = document.getElementById('sched-detail').value.trim();
+            const amount = parseInt(document.getElementById('sched-amount').value, 10);
+            const deposit = Math.max(0, parseInt(document.getElementById('sched-deposit').value, 10) || 0);
+            const depMethodRadio = document.querySelector('input[name="sched_deposit_method"]:checked');
+            const depositMethod = deposit > 0 ? (depMethodRadio ? depMethodRadio.value : 'Efectivo') : '';
+            const deliveryType = document.getElementById('sched-delivery-type').value;
+            const address = document.getElementById('sched-address').value.trim();
+
+            if (!deliveryDate) {
+                alert('Selecciona la fecha de entrega del pedido.');
+                document.getElementById('sched-date').focus();
+                return;
+            }
+            if (!detail) {
+                alert('Escribe qué pidió el cliente.');
+                document.getElementById('sched-detail').focus();
+                return;
+            }
+            if (isNaN(amount) || amount <= 0) {
+                alert('Ingresa el valor total del pedido.');
+                document.getElementById('sched-amount').focus();
+                return;
+            }
+            if (deposit > amount) {
+                alert('El anticipo no puede ser mayor al valor total del pedido.');
+                return;
+            }
+
+            scheduledOrders.push({
+                id: Date.now() + 1,
+                clientId: client.id,
+                clientName: client.name,
+                clientPhone: client.phone || '',
+                deliveryDate: deliveryDate,
+                deliveryTime: deliveryTime,
+                deliveryType: deliveryType,
+                address: address,
+                detail: detail,
+                amount: amount,
+                deposit: deposit,
+                depositMethod: depositMethod,
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            });
+
+            saveScheduledOrders();
+            initAgendaDefaults();
+            renderScheduledOrders();
+            updateClientsSummary();
+
+            document.getElementById('sched-client-name').value = '';
+            document.getElementById('sched-client-phone').value = '';
+            document.getElementById('sched-detail').value = '';
+            document.getElementById('sched-amount').value = '';
+            document.getElementById('sched-deposit').value = '';
+            document.getElementById('sched-address').value = '';
+            toggleSchedDepositMethod();
+            showToast("Pedido Agendado", `${client.name} para el ${deliveryDate}`);
+        }
+
+        function getDaysUntilDate(isoDate) {
+            const todayStr = getTodayISO();
+            const d1 = new Date(todayStr + 'T00:00:00');
+            const d2 = new Date(isoDate + 'T00:00:00');
+            return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        }
+
+        function formatTime12h(time24) {
+            if (!time24 || !time24.includes(':')) return time24 || '';
+            const parts = time24.split(':');
+            let h = parseInt(parts[0], 10);
+            const m = parts[1];
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12;
+            if (h === 0) h = 12;
+            return `${h}:${m} ${ampm}`;
+        }
+
+        function updateAgendaBadge() {
+            const pending = scheduledOrders.filter(o => o.status !== 'delivered');
+            const badge = document.getElementById('admin-agenda-badge');
+            if (badge) {
+                if (pending.length > 0) {
+                    badge.innerText = pending.length;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+        }
+
+        function toggleDeliverOptions(orderId) {
+            openDeliverOrderId = (openDeliverOrderId === orderId) ? null : orderId;
+            renderScheduledOrders();
+        }
+
+        function completeScheduledOrder(orderId, outcome) {
+            const order = scheduledOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            order.status = 'delivered';
+            order.deliveredAt = getTodayISO();
+            openDeliverOrderId = null;
+
+            if (outcome !== 'skip') {
+                const total = Number(order.amount) || 0;
+                const deposit = Number(order.deposit) || 0;
+                const remaining = Math.max(0, total - deposit);
+
+                if (deposit > 0) {
+                    clientSales.push({
+                        id: Date.now(),
+                        type: 'sale',
+                        clientId: order.clientId,
+                        clientName: order.clientName,
+                        clientPhone: order.clientPhone || '',
+                        date: order.deliveryDate,
+                        detail: `${order.detail} (Anticipo pedido agendado)`,
+                        amount: deposit,
+                        paid: true,
+                        paymentMethod: order.depositMethod || 'Efectivo',
+                        createdAt: new Date().toISOString()
+                    });
+                }
+
+                if (remaining > 0) {
+                    const isFiado = (outcome === 'Fiado');
+                    clientSales.push({
+                        id: Date.now() + 2,
+                        type: 'sale',
+                        clientId: order.clientId,
+                        clientName: order.clientName,
+                        clientPhone: order.clientPhone || '',
+                        date: getTodayISO(),
+                        detail: deposit > 0 ? `${order.detail} (Saldo restante)` : order.detail,
+                        amount: remaining,
+                        paid: !isFiado,
+                        paymentMethod: isFiado ? '' : outcome,
+                        createdAt: new Date().toISOString()
+                    });
+                }
+                saveClientSales();
+                updateClientsSummary();
+                updateAccountingSummary();
+            }
+
+            saveScheduledOrders();
+            renderScheduledOrders();
+            showToast("Pedido Entregado", outcome === 'Fiado' ? `${order.clientName} pasó a Fiado` : `${order.clientName} completado`);
+        }
+
+        function deleteScheduledOrder(orderId) {
+            if (!confirm('¿Eliminar este pedido de la agenda?')) return;
+            scheduledOrders = scheduledOrders.filter(o => o.id !== orderId);
+            saveScheduledOrders();
+            renderScheduledOrders();
+            showToast("Eliminado", "Pedido removido de la agenda.");
+        }
+
+        function sendScheduledWhatsApp(orderId) {
+            const o = scheduledOrders.find(x => x.id === orderId);
+            if (!o || !o.clientPhone) {
+                alert('Este cliente no tiene celular registrado.');
+                return;
+            }
+            const clean = String(o.clientPhone).replace(/\D/g, '');
+            const fullPhone = clean.length === 10 ? `57${clean}` : clean;
+            const remaining = Math.max(0, (Number(o.amount) || 0) - (Number(o.deposit) || 0));
+            const msg = `¡Hola ${o.clientName}! 😊 Te confirmamos tu pedido programado en *La Casa del Buñuelo*:\n📅 Fecha: *${o.deliveryDate}* a las *${formatTime12h(o.deliveryTime)}*\n🍩 Pedido: ${o.detail}\n💰 Total: $${Number(o.amount).toLocaleString('es-CO')} COP${o.deposit > 0 ? ` (Anticipo: $${Number(o.deposit).toLocaleString('es-CO')} • Saldo: $${remaining.toLocaleString('es-CO')})` : ''}\n¡Muchas gracias por tu compra!`;
+            openWhatsAppUrl(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`);
+        }
+
+        function renderScheduledOrders() {
+            updateAgendaBadge();
+            const pendingList = scheduledOrders.filter(o => o.status !== 'delivered');
+            const soonCount = pendingList.filter(o => {
+                const d = getDaysUntilDate(o.deliveryDate);
+                return d <= 1;
+            }).length;
+            const totalAmt = pendingList.reduce((s, o) => s + (Number(o.amount) || 0), 0);
+
+            const pEl = document.getElementById('agenda-count-pending');
+            const sEl = document.getElementById('agenda-count-soon');
+            const aEl = document.getElementById('agenda-total-amount');
+            if (pEl) pEl.innerText = pendingList.length;
+            if (sEl) sEl.innerText = soonCount;
+            if (aEl) aEl.innerText = `$${totalAmt.toLocaleString('es-CO')}`;
+
+            const list = document.getElementById('admin-agenda-list');
+            if (!list) return;
+
+            const q = (document.getElementById('agenda-search')?.value || '').toLowerCase().trim();
+            const filter = document.getElementById('agenda-filter')?.value || 'pending';
+
+            const filtered = scheduledOrders.filter(o => {
+                if (filter === 'pending' && o.status === 'delivered') return false;
+                if (filter === 'delivered' && o.status !== 'delivered') return false;
+                if (q) {
+                    const hay = `${o.clientName} ${o.detail} ${o.address || ''} ${o.deliveryDate}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            }).slice().sort((a, b) => {
+                const da = `${a.deliveryDate || ''} ${a.deliveryTime || ''}`;
+                const db = `${b.deliveryDate || ''} ${b.deliveryTime || ''}`;
+                return da.localeCompare(db);
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">No hay pedidos programados en este filtro.</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(o => {
+                const isDelivered = o.status === 'delivered';
+                const diffDays = getDaysUntilDate(o.deliveryDate);
+                let dayBadge = '';
+                let borderCls = 'border-slate-200';
+                if (isDelivered) {
+                    dayBadge = `<span class="text-[9px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">✅ Entregado</span>`;
+                } else if (diffDays < 0) {
+                    dayBadge = `<span class="text-[9px] font-black bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full">⚠️ Vencido (${Math.abs(diffDays)}d)</span>`;
+                    borderCls = 'border-rose-300';
+                } else if (diffDays === 0) {
+                    dayBadge = `<span class="text-[9px] font-black bg-rose-600 text-white px-2 py-0.5 rounded-full">🔥 HOY</span>`;
+                    borderCls = 'border-rose-400';
+                } else if (diffDays === 1) {
+                    dayBadge = `<span class="text-[9px] font-black bg-amber-500 text-brand-950 px-2 py-0.5 rounded-full">⏰ MAÑANA</span>`;
+                    borderCls = 'border-amber-300';
+                } else {
+                    dayBadge = `<span class="text-[9px] font-black bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">📅 En ${diffDays} días</span>`;
+                }
+
+                const remaining = Math.max(0, (Number(o.amount) || 0) - (Number(o.deposit) || 0));
+                const showDeliverBox = !isDelivered && openDeliverOrderId === o.id;
+
+                return `
+                    <div class="bg-white border ${borderCls} rounded-2xl p-3 shadow-xs space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    ${dayBadge}
+                                    <span class="text-[10px] font-extrabold text-brand-900">${escapeHtml(o.deliveryDate)} • ${escapeHtml(formatTime12h(o.deliveryTime))}</span>
+                                </div>
+                                <h5 class="text-xs font-extrabold text-slate-900 mt-1">${escapeHtml(o.clientName)}</h5>
+                                <p class="text-[11px] font-semibold text-slate-700">${escapeHtml(o.detail)}</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5">
+                                    ${o.deliveryType === 'recoger' ? '🛍️ Recoge en punto' : `🛵 Domicilio${o.address ? `: ${escapeHtml(o.address)}` : ''}`}
+                                </p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="text-xs font-black text-brand-950">$${Number(o.amount).toLocaleString('es-CO')}</p>
+                                ${o.deposit > 0 ? `<p class="text-[9px] font-bold text-emerald-700">Abonó $${Number(o.deposit).toLocaleString('es-CO')}</p><p class="text-[9px] font-bold text-rose-700">Resta $${remaining.toLocaleString('es-CO')}</p>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1 flex-wrap pt-1 border-t border-slate-100">
+                            ${!isDelivered ? `
+                                <button onclick="toggleDeliverOptions(${o.id})" class="py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition">
+                                    ✅ Entregar / Cobrar
+                                </button>
+                            ` : ''}
+                            ${o.clientPhone ? `
+                                <button onclick="sendScheduledWhatsApp(${o.id})" class="py-1.5 px-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-brand-950 text-[10px] font-bold flex items-center gap-1 transition">
+                                    <i class="fa-brands fa-whatsapp text-emerald-600"></i> Confirmar
+                                </button>
+                            ` : ''}
+                            <button onclick="deleteScheduledOrder(${o.id})" class="ml-auto text-[10px] text-slate-400 hover:text-rose-600 p-1.5" title="Eliminar pedido">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+
+                        ${showDeliverBox ? `
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
+                                <p class="text-[10px] font-extrabold text-emerald-950">¿Cómo pagó el saldo${o.deposit > 0 ? ` ($${remaining.toLocaleString('es-CO')})` : ''}? (Se registra en Clientes):</p>
+                                <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                                    <button onclick="completeScheduledOrder(${o.id}, 'Efectivo')" class="py-1.5 px-2 rounded-lg bg-white border border-emerald-300 font-bold text-emerald-900 hover:bg-emerald-100">💵 Pagó Efectivo</button>
+                                    <button onclick="completeScheduledOrder(${o.id}, 'Nequi')" class="py-1.5 px-2 rounded-lg bg-white border border-purple-300 font-bold text-purple-900 hover:bg-purple-100">🟣 Pagó Nequi</button>
+                                    <button onclick="completeScheduledOrder(${o.id}, 'Daviplata')" class="py-1.5 px-2 rounded-lg bg-white border border-red-300 font-bold text-red-900 hover:bg-red-100">🔴 Pagó Daviplata</button>
+                                    <button onclick="completeScheduledOrder(${o.id}, 'Fiado')" class="py-1.5 px-2 rounded-lg bg-white border border-rose-300 font-bold text-rose-900 hover:bg-rose-100">⏳ Quedó Fiado</button>
+                                </div>
+                                <button onclick="completeScheduledOrder(${o.id}, 'skip')" class="w-full text-[9px] font-bold text-slate-500 hover:underline pt-0.5">Solo marcar entregado (sin sumar a Clientes)</button>
                             </div>
                         ` : ''}
                     </div>
