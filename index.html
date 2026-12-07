@@ -999,10 +999,20 @@
                                 </div>
                             </div>
 
-                            <div class="bg-white border border-amber-200 rounded-xl p-2 space-y-1.5">
+                            <div id="sched-final-picker-box" class="bg-white border border-amber-200 rounded-xl p-2 space-y-1.5">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[9px] font-extrabold text-slate-700 uppercase">Calculadora rápida de buñuelos (Opc.)</span>
-                                    <span id="sched-price-hint" class="text-[9px] font-bold text-amber-800">Grande $2.500 • Med. $1.300</span>
+                                    <span class="text-[9px] font-extrabold text-slate-700 uppercase">Productos del Menú (Cliente Final)</span>
+                                    <button type="button" onclick="resetAdminPicker('sched')" class="text-[9px] font-bold text-rose-600 hover:underline">Limpiar</button>
+                                </div>
+                                <div id="sched-product-picker-list" class="max-h-44 overflow-y-auto space-y-1 pr-0.5">
+                                    <!-- Populated by renderAdminProductPicker('sched') -->
+                                </div>
+                            </div>
+
+                            <div id="sched-dist-calc-box" class="hidden bg-white border border-indigo-200 rounded-xl p-2 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[9px] font-extrabold text-indigo-900 uppercase">Calculadora Distribuidor</span>
+                                    <span id="sched-price-hint" class="text-[9px] font-bold text-indigo-800">Grande $2.000 • Med. $1.000</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 text-xs">
                                     <div>
@@ -1032,14 +1042,50 @@
                                 <input type="text" id="sched-detail" placeholder="Ej: 2 Cajas Noveneras + 5 de arequipe" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
                             </div>
 
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-1">Estado de Pago del Pedido *</label>
+                                <div class="grid grid-cols-3 gap-1 text-[10px]">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sched_payment_status" value="on_delivery" checked onchange="toggleSchedPaymentFields()" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-amber-600 peer-checked:bg-amber-100 text-center font-bold leading-tight">⏳ Paga al entregar</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sched_payment_status" value="fiado" onchange="toggleSchedPaymentFields()" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-rose-600 peer-checked:bg-rose-100 text-rose-950 text-center font-bold leading-tight">📝 Fiado (A cuenta)</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sched_payment_status" value="paid" onchange="toggleSchedPaymentFields()" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-100 text-emerald-950 text-center font-bold leading-tight">✅ Ya me pagó</div>
+                                    </label>
+                                </div>
+                            </div>
+
                             <div class="grid grid-cols-2 gap-2 text-xs">
                                 <div>
                                     <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Valor Total (COP) *</label>
                                     <input type="number" id="sched-amount" placeholder="Ej: 50000" min="1" step="100" class="w-full text-xs font-black bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
                                 </div>
-                                <div>
+                                <div id="sched-deposit-field">
                                     <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Anticipo / Abono (Opc.)</label>
                                     <input type="number" id="sched-deposit" placeholder="0" min="0" step="100" oninput="toggleSchedDepositMethod()" class="w-full text-xs font-bold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                            </div>
+
+                            <div id="sched-paid-method-box" class="hidden space-y-1">
+                                <label class="block text-[9px] font-bold text-slate-600">¿En qué pagó el pedido?</label>
+                                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sched_paid_method" value="Efectivo" checked class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-100 text-center font-bold">💵 Efectivo</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sched_paid_method" value="Nequi" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-purple-600 peer-checked:bg-purple-100 text-center font-bold">🟣 Nequi</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sched_paid_method" value="Daviplata" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-red-600 peer-checked:bg-red-100 text-center font-bold">🔴 Daviplata</div>
+                                    </label>
                                 </div>
                             </div>
 
@@ -1179,14 +1225,31 @@
                                 </div>
                             </div>
 
-                            <div>
-                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Descripción de lo comprado *</label>
-                                <input type="text" id="expense-desc" placeholder="Ej: 5 kg queso costeño, harina y aceite" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-[10px] font-extrabold text-brand-950 uppercase tracking-wide">📦 Ítems de la Factura *</label>
+                                    <button type="button" onclick="addExpenseDraftItem()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black px-2.5 py-1 rounded-lg flex items-center gap-1 transition active:scale-95">
+                                        <i class="fa-solid fa-plus text-[9px]"></i>
+                                        <span>Agregar Ítem</span>
+                                    </button>
+                                </div>
+                                <div id="expense-items-container" class="space-y-2">
+                                    <!-- Populated by renderExpenseDraftItems() -->
+                                </div>
                             </div>
 
                             <div>
-                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Valor Total de la Factura (COP) *</label>
-                                <input type="number" id="expense-amount" placeholder="Ej: 85000" min="1" step="100" class="w-full text-xs font-black bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                                <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Nota / Observación general de la factura (Opc.)</label>
+                                <input type="text" id="expense-desc" placeholder="Ej: Compra semanal plaza / factura completa" class="w-full text-xs bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <div class="bg-white border border-amber-300 rounded-xl p-2.5 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[10px] font-extrabold text-slate-700 block">Valor Total de la Factura (Suma automática)</span>
+                                    <span class="text-[9px] text-slate-400">Suma de todos los ítems en COP</span>
+                                </div>
+                                <span id="expense-items-total-text" class="text-base font-black text-brand-950">$0</span>
+                                <input type="hidden" id="expense-amount" value="0">
                             </div>
 
                             <div>
@@ -1381,10 +1444,20 @@
                                 </div>
                             </div>
 
-                            <div class="bg-white border border-emerald-200 rounded-xl p-2 space-y-1.5">
+                            <div id="sale-final-picker-box" class="bg-white border border-emerald-200 rounded-xl p-2 space-y-1.5">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-[9px] font-extrabold text-slate-700 uppercase">Calculadora rápida de buñuelos (Opc.)</span>
-                                    <span id="sale-price-hint" class="text-[9px] font-bold text-emerald-800">Grande $2.500 • Med. $1.300</span>
+                                    <span class="text-[9px] font-extrabold text-slate-700 uppercase">Productos del Menú (Cliente Final)</span>
+                                    <button type="button" onclick="resetAdminPicker('sale')" class="text-[9px] font-bold text-rose-600 hover:underline">Limpiar</button>
+                                </div>
+                                <div id="sale-product-picker-list" class="max-h-44 overflow-y-auto space-y-1 pr-0.5">
+                                    <!-- Populated by renderAdminProductPicker('sale') -->
+                                </div>
+                            </div>
+
+                            <div id="sale-dist-calc-box" class="hidden bg-white border border-indigo-200 rounded-xl p-2 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[9px] font-extrabold text-indigo-900 uppercase">Calculadora Distribuidor</span>
+                                    <span id="sale-price-hint" class="text-[9px] font-bold text-indigo-800">Grande $2.000 • Med. $1.000</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-2 text-xs">
                                     <div>
@@ -3178,11 +3251,19 @@
         }
 
         function filterDebtorsOnly() {
+            const search = document.getElementById('client-sales-search');
+            if (search) search.value = '';
             const filter = document.getElementById('client-sales-filter');
+            if (filter) filter.value = 'owed';
+            ['admin-new-sale-box', 'admin-new-client-box', 'admin-new-payment-box'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            renderClientSalesList();
             if (filter) {
-                filter.value = 'owed';
-                renderClientSalesList();
+                filter.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
+            showToast("Filtro Activado", "Mostrando solo clientes con fiado.");
         }
 
         function formatPaymentMethodBadge(method) {
@@ -3203,6 +3284,8 @@
             if (saleDate && !saleDate.value) saleDate.value = today;
             const payDate = document.getElementById('payment-date');
             if (payDate && !payDate.value) payDate.value = today;
+            recalcAdminOrderCalculator('sale');
+            renderExpenseDraftItems();
         }
 
         function toggleExpenseForm() {
@@ -3226,6 +3309,7 @@
         }
 
         const DISTRIBUTOR_PRICES = { grande: 2000, mediano: 1000 };
+        const adminOrderPickerQty = { sale: {}, sched: {} };
 
         function getUnitPricesForClientType(clientType) {
             if (clientType === 'distribuidor') {
@@ -3246,29 +3330,106 @@
             recalcAdminOrderCalculator(prefix);
         }
 
+        function renderAdminProductPicker(prefix) {
+            const container = document.getElementById(`${prefix}-product-picker-list`);
+            if (!container) return;
+            const activeProds = products.filter(p => p.active !== false);
+            const qtyMap = adminOrderPickerQty[prefix] || {};
+
+            if (activeProds.length === 0) {
+                container.innerHTML = `<p class="text-[10px] text-slate-400 text-center py-2">No hay productos activos en el menú.</p>`;
+                return;
+            }
+
+            container.innerHTML = activeProds.map(p => {
+                const q = qtyMap[p.id] || 0;
+                return `
+                    <div class="flex items-center justify-between gap-2 py-1 px-1.5 rounded-lg ${q > 0 ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50/70'}">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[10px] font-bold text-slate-800 truncate">${escapeHtml(p.name)}</p>
+                            <p class="text-[9px] font-extrabold text-brand-900">$${Number(p.price).toLocaleString('es-CO')}</p>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="changeAdminPickerQty('${prefix}', ${p.id}, -1)" class="w-5 h-5 rounded-md bg-white border border-slate-200 text-slate-700 font-bold text-[10px] flex items-center justify-center">−</button>
+                            <span class="text-[11px] font-black text-slate-900 min-w-[16px] text-center">${q}</span>
+                            <button type="button" onclick="changeAdminPickerQty('${prefix}', ${p.id}, 1)" class="w-5 h-5 rounded-md bg-brand-800 text-white font-bold text-[10px] flex items-center justify-center">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function changeAdminPickerQty(prefix, prodId, delta) {
+            if (!adminOrderPickerQty[prefix]) adminOrderPickerQty[prefix] = {};
+            const cur = adminOrderPickerQty[prefix][prodId] || 0;
+            const next = Math.max(0, cur + delta);
+            if (next === 0) delete adminOrderPickerQty[prefix][prodId];
+            else adminOrderPickerQty[prefix][prodId] = next;
+            recalcAdminOrderCalculator(prefix);
+        }
+
+        function resetAdminPicker(prefix, clearInputs = true) {
+            adminOrderPickerQty[prefix] = {};
+            const gEl = document.getElementById(`${prefix}-qty-grande`);
+            const mEl = document.getElementById(`${prefix}-qty-mediano`);
+            if (gEl) gEl.value = '0';
+            if (mEl) mEl.value = '0';
+            if (clearInputs) {
+                const detailEl = document.getElementById(`${prefix}-detail`);
+                const amtEl = document.getElementById(`${prefix}-amount`);
+                if (detailEl) detailEl.value = '';
+                if (amtEl) amtEl.value = '';
+            }
+            renderAdminProductPicker(prefix);
+        }
+
         function recalcAdminOrderCalculator(prefix) {
             const typeRadio = document.querySelector(`input[name="${prefix}_client_type"]:checked`);
             const clientType = typeRadio ? typeRadio.value : 'final';
-            const prices = getUnitPricesForClientType(clientType);
+            const finalBox = document.getElementById(`${prefix}-final-picker-box`);
+            const distBox = document.getElementById(`${prefix}-dist-calc-box`);
+            const detailEl = document.getElementById(`${prefix}-detail`);
+            const amtEl = document.getElementById(`${prefix}-amount`);
 
-            const hintEl = document.getElementById(`${prefix}-price-hint`);
-            if (hintEl) {
-                hintEl.innerText = `Grande $${prices.grande.toLocaleString('es-CO')} • Med. $${prices.mediano.toLocaleString('es-CO')}`;
-            }
+            if (clientType === 'distribuidor') {
+                if (finalBox) finalBox.classList.add('hidden');
+                if (distBox) distBox.classList.remove('hidden');
 
-            const qtyG = Math.max(0, parseInt(document.getElementById(`${prefix}-qty-grande`)?.value, 10) || 0);
-            const qtyM = Math.max(0, parseInt(document.getElementById(`${prefix}-qty-mediano`)?.value, 10) || 0);
+                const prices = getUnitPricesForClientType('distribuidor');
+                const hintEl = document.getElementById(`${prefix}-price-hint`);
+                if (hintEl) {
+                    hintEl.innerText = `Grande $${prices.grande.toLocaleString('es-CO')} • Med. $${prices.mediano.toLocaleString('es-CO')}`;
+                }
 
-            if (qtyG > 0 || qtyM > 0) {
+                const qtyG = Math.max(0, parseInt(document.getElementById(`${prefix}-qty-grande`)?.value, 10) || 0);
+                const qtyM = Math.max(0, parseInt(document.getElementById(`${prefix}-qty-mediano`)?.value, 10) || 0);
+                if (qtyG > 0 || qtyM > 0) {
+                    const parts = [];
+                    if (qtyG > 0) parts.push(`${qtyG}x Grande ($${prices.grande.toLocaleString('es-CO')})`);
+                    if (qtyM > 0) parts.push(`${qtyM}x Mediano ($${prices.mediano.toLocaleString('es-CO')})`);
+                    const total = (qtyG * prices.grande) + (qtyM * prices.mediano);
+                    if (detailEl) detailEl.value = parts.join(' + ');
+                    if (amtEl) amtEl.value = total;
+                }
+            } else {
+                if (finalBox) finalBox.classList.remove('hidden');
+                if (distBox) distBox.classList.add('hidden');
+                renderAdminProductPicker(prefix);
+
+                const qtyMap = adminOrderPickerQty[prefix] || {};
                 const parts = [];
-                if (qtyG > 0) parts.push(`${qtyG}x Grande ($${prices.grande.toLocaleString('es-CO')})`);
-                if (qtyM > 0) parts.push(`${qtyM}x Mediano ($${prices.mediano.toLocaleString('es-CO')})`);
-                const total = (qtyG * prices.grande) + (qtyM * prices.mediano);
-
-                const detailEl = document.getElementById(`${prefix}-detail`);
-                const amtEl = document.getElementById(`${prefix}-amount`);
-                if (detailEl) detailEl.value = parts.join(' + ');
-                if (amtEl) amtEl.value = total;
+                let total = 0;
+                products.filter(p => p.active !== false).forEach(p => {
+                    const q = qtyMap[p.id] || 0;
+                    if (q > 0) {
+                        parts.push(`${q}x ${p.name}`);
+                        total += q * (Number(p.price) || 0);
+                    }
+                });
+                if (parts.length > 0) {
+                    if (detailEl) detailEl.value = parts.join(' + ');
+                    if (amtEl) amtEl.value = total;
+                }
             }
         }
 
@@ -3343,26 +3504,146 @@
             showToast("Cliente Creado", `${name} (${clientType === 'distribuidor' ? 'Distribuidor' : 'Cliente Final'})`);
         }
 
+        const DEFAULT_EXPENSE_ITEMS = [
+            "Queso",
+            "Huevos",
+            "Colmaiz",
+            "Almidon",
+            "Azucar",
+            "Polvo de hornear",
+            "Aceite",
+            "Bolsas de papel",
+            "Servilletas",
+            "Bolsas plasticas",
+            "Toalla de papel",
+            "Arequipe",
+            "Bocadillo",
+            "Nutella",
+            "Cajas",
+            "Varios"
+        ];
+
+        let expenseDraftItems = [
+            { id: Date.now(), item: "", unit: "", description: "", price: "" }
+        ];
+
+        function renderExpenseDraftItems() {
+            const container = document.getElementById('expense-items-container');
+            if (!container) return;
+
+            container.innerHTML = expenseDraftItems.map((it, idx) => {
+                const optionsHtml = `<option value="">Selecciona ítem...</option>` +
+                    DEFAULT_EXPENSE_ITEMS.map(opt => `<option value="${escapeHtml(opt)}" ${it.item === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('');
+
+                return `
+                    <div class="bg-white border border-amber-200 rounded-xl p-2.5 space-y-1.5 shadow-2xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-extrabold text-brand-900">Ítem #${idx + 1}</span>
+                            ${expenseDraftItems.length > 1 ? `
+                                <button type="button" onclick="removeExpenseDraftItem(${idx})" class="text-[10px] text-rose-600 hover:underline font-bold">
+                                    <i class="fa-solid fa-trash-can"></i> Quitar
+                                </button>
+                            ` : ''}
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5 text-xs">
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Insumo / Ítem *</label>
+                                <select onchange="updateExpenseDraftField(${idx}, 'item', this.value)" class="w-full text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
+                                    ${optionsHtml}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Unidad comprada</label>
+                                <input type="text" value="${escapeHtml(it.unit)}" oninput="updateExpenseDraftField(${idx}, 'unit', this.value)" placeholder="Ej: 5 kg, 2 cubetas..." class="w-full text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5 text-xs">
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Descripción (Opc.)</label>
+                                <input type="text" value="${escapeHtml(it.description)}" oninput="updateExpenseDraftField(${idx}, 'description', this.value)" placeholder="Marca, detalle..." class="w-full text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Precio (COP) *</label>
+                                <input type="number" min="0" step="100" value="${escapeHtml(it.price)}" oninput="updateExpenseDraftPrice(${idx}, this.value)" placeholder="Ej: 25000" class="w-full text-[11px] font-black bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none focus:ring-1 focus:ring-brand-500">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            recalcExpenseDraftTotal();
+        }
+
+        function addExpenseDraftItem() {
+            expenseDraftItems.push({ id: Date.now() + Math.floor(Math.random() * 1000), item: "", unit: "", description: "", price: "" });
+            renderExpenseDraftItems();
+        }
+
+        function removeExpenseDraftItem(idx) {
+            if (expenseDraftItems.length <= 1) return;
+            expenseDraftItems.splice(idx, 1);
+            renderExpenseDraftItems();
+        }
+
+        function updateExpenseDraftField(idx, field, val) {
+            if (!expenseDraftItems[idx]) return;
+            expenseDraftItems[idx][field] = val;
+        }
+
+        function updateExpenseDraftPrice(idx, val) {
+            if (!expenseDraftItems[idx]) return;
+            expenseDraftItems[idx].price = val;
+            recalcExpenseDraftTotal();
+        }
+
+        function recalcExpenseDraftTotal() {
+            const total = expenseDraftItems.reduce((sum, it) => sum + (Math.max(0, parseInt(it.price, 10) || 0)), 0);
+            const totalText = document.getElementById('expense-items-total-text');
+            const totalInput = document.getElementById('expense-amount');
+            if (totalText) totalText.innerText = `$${total.toLocaleString('es-CO')} COP`;
+            if (totalInput) totalInput.value = String(total);
+            return total;
+        }
+
         function addExpense() {
             const date = document.getElementById('expense-date').value || getTodayISO();
             const invoiceNumber = document.getElementById('expense-invoice').value.trim();
             const supplier = document.getElementById('expense-supplier').value.trim();
             const category = document.getElementById('expense-category').value;
-            const description = document.getElementById('expense-desc').value.trim();
-            const amount = parseInt(document.getElementById('expense-amount').value, 10);
+            const generalNote = document.getElementById('expense-desc').value.trim();
             const methodRadio = document.querySelector('input[name="expense_payment_method"]:checked');
             const paymentMethod = methodRadio ? methodRadio.value : 'Efectivo';
 
-            if (!description) {
-                alert('Escribe qué compraste en la factura.');
-                document.getElementById('expense-desc').focus();
+            const parsedItems = [];
+            for (let i = 0; i < expenseDraftItems.length; i++) {
+                const it = expenseDraftItems[i];
+                const name = (it.item || '').trim();
+                const unit = (it.unit || '').trim();
+                const desc = (it.description || '').trim();
+                const price = parseInt(it.price, 10) || 0;
+
+                if (!name && !unit && !desc && price <= 0) continue;
+                if (!name) {
+                    alert(`Selecciona el insumo/ítem en el Ítem #${i + 1}.`);
+                    return;
+                }
+                if (price <= 0) {
+                    alert(`Ingresa el precio en pesos (COP) para "${name}" en el Ítem #${i + 1}.`);
+                    return;
+                }
+                parsedItems.push({ item: name, unit: unit, description: desc, price: price });
+            }
+
+            if (parsedItems.length === 0) {
+                alert('Agrega al menos un ítem con su precio en la factura.');
                 return;
             }
-            if (isNaN(amount) || amount <= 0) {
-                alert('Ingresa el valor total de la factura (mayor a 0).');
-                document.getElementById('expense-amount').focus();
-                return;
-            }
+
+            const amount = parsedItems.reduce((s, x) => s + x.price, 0);
+            const autoSummary = parsedItems.map(x => `${x.item}${x.unit ? ` (${x.unit})` : ''}`).join(', ');
+            const description = generalNote ? `${generalNote} — ${autoSummary}` : autoSummary;
 
             expenses.unshift({
                 id: Date.now(),
@@ -3371,6 +3652,8 @@
                 supplier: supplier || 'Proveedor general',
                 category: category,
                 description: description,
+                note: generalNote,
+                items: parsedItems,
                 amount: amount,
                 paymentMethod: paymentMethod,
                 createdAt: new Date().toISOString()
@@ -3382,8 +3665,9 @@
             document.getElementById('expense-invoice').value = '';
             document.getElementById('expense-supplier').value = '';
             document.getElementById('expense-desc').value = '';
-            document.getElementById('expense-amount').value = '';
-            showToast(`Factura (${paymentMethod})`, `-$${amount.toLocaleString('es-CO')} en ${category}`);
+            expenseDraftItems = [{ id: Date.now(), item: "", unit: "", description: "", price: "" }];
+            renderExpenseDraftItems();
+            showToast(`Factura (${paymentMethod})`, `-$${amount.toLocaleString('es-CO')} (${parsedItems.length} ítem${parsedItems.length > 1 ? 's' : ''})`);
         }
 
         function deleteExpense(id) {
@@ -3467,7 +3751,8 @@
             const filtered = expenses.filter(e => {
                 if (monthFilter === 'current' && !(e.date || '').startsWith(currentYM)) return false;
                 if (q) {
-                    const hay = `${e.invoiceNumber} ${e.supplier} ${e.category} ${e.description} ${e.paymentMethod || ''}`.toLowerCase();
+                    const itemsHay = Array.isArray(e.items) ? e.items.map(it => `${it.item} ${it.unit} ${it.description}`).join(' ') : '';
+                    const hay = `${e.invoiceNumber} ${e.supplier} ${e.category} ${e.description} ${e.paymentMethod || ''} ${itemsHay}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
@@ -3478,18 +3763,30 @@
                 return;
             }
 
-            list.innerHTML = filtered.map(e => `
+            list.innerHTML = filtered.map(e => {
+                const itemsBlock = Array.isArray(e.items) && e.items.length > 0
+                    ? `<div class="mt-1.5 pt-1.5 border-t border-slate-100 space-y-0.5">
+                        ${e.items.map(it => `
+                            <div class="flex items-center justify-between gap-2 text-[10px] text-slate-700">
+                                <span class="truncate">• <b>${escapeHtml(it.item)}</b>${it.unit ? ` (${escapeHtml(it.unit)})` : ''}${it.description ? ` — ${escapeHtml(it.description)}` : ''}</span>
+                                <span class="font-bold text-slate-900 shrink-0">$${Number(it.price).toLocaleString('es-CO')}</span>
+                            </div>
+                        `).join('')}
+                       </div>`
+                    : `<p class="text-xs font-extrabold text-slate-900 mt-1">${escapeHtml(e.description)}</p>`;
+
+                return `
                 <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-xs space-y-1.5">
                     <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="text-[9px] font-black bg-amber-100 text-brand-950 px-2 py-0.5 rounded-md">${escapeHtml(e.category)}</span>
                                 ${formatPaymentMethodBadge(e.paymentMethod || 'Efectivo')}
                                 <span class="text-[9px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">🧾 ${escapeHtml(e.invoiceNumber)}</span>
                                 <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(e.date)}</span>
                             </div>
-                            <p class="text-xs font-extrabold text-slate-900 mt-1">${escapeHtml(e.description)}</p>
-                            <p class="text-[10px] text-slate-500">Proveedor: <b>${escapeHtml(e.supplier)}</b></p>
+                            <p class="text-[10px] text-slate-500 mt-1">Proveedor: <b>${escapeHtml(e.supplier)}</b>${e.note ? ` • ${escapeHtml(e.note)}` : ''}</p>
+                            ${itemsBlock}
                         </div>
                         <div class="text-right shrink-0">
                             <p class="text-xs font-black text-rose-700">-$${Number(e.amount).toLocaleString('es-CO')}</p>
@@ -3499,7 +3796,8 @@
                         </div>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function copyAccountingSummary() {
@@ -3631,10 +3929,7 @@
 
             document.getElementById('sale-client-name').value = '';
             document.getElementById('sale-client-phone').value = '';
-            document.getElementById('sale-detail').value = '';
-            document.getElementById('sale-amount').value = '';
-            if (document.getElementById('sale-qty-grande')) document.getElementById('sale-qty-grande').value = '0';
-            if (document.getElementById('sale-qty-mediano')) document.getElementById('sale-qty-mediano').value = '0';
+            resetAdminPicker('sale', true);
             showToast(paid ? "Venta Pagada" : "Fiado Sumado a Cuenta", `${client.name} • $${amount.toLocaleString('es-CO')}`);
         }
 
@@ -4054,6 +4349,8 @@
                 }
                 handleSchedClientSelectChange();
             }
+            recalcAdminOrderCalculator('sched');
+            toggleSchedPaymentFields();
         }
 
         function toggleAgendaForm() {
@@ -4080,10 +4377,34 @@
             }
         }
 
+        function toggleSchedPaymentFields() {
+            const statusRadio = document.querySelector('input[name="sched_payment_status"]:checked');
+            const status = statusRadio ? statusRadio.value : 'on_delivery';
+            const depField = document.getElementById('sched-deposit-field');
+            const depMethodBox = document.getElementById('sched-deposit-method-box');
+            const paidMethodBox = document.getElementById('sched-paid-method-box');
+
+            if (status === 'paid') {
+                if (depField) depField.classList.add('hidden');
+                if (depMethodBox) depMethodBox.classList.add('hidden');
+                if (paidMethodBox) paidMethodBox.classList.remove('hidden');
+            } else {
+                if (depField) depField.classList.remove('hidden');
+                if (paidMethodBox) paidMethodBox.classList.add('hidden');
+                toggleSchedDepositMethod();
+            }
+        }
+
         function toggleSchedDepositMethod() {
-            const dep = parseInt(document.getElementById('sched-deposit')?.value, 10) || 0;
+            const statusRadio = document.querySelector('input[name="sched_payment_status"]:checked');
+            const status = statusRadio ? statusRadio.value : 'on_delivery';
             const box = document.getElementById('sched-deposit-method-box');
             if (!box) return;
+            if (status === 'paid') {
+                box.classList.add('hidden');
+                return;
+            }
+            const dep = parseInt(document.getElementById('sched-deposit')?.value, 10) || 0;
             if (dep > 0) box.classList.remove('hidden');
             else box.classList.add('hidden');
         }
@@ -4133,9 +4454,13 @@
             const deliveryTime = document.getElementById('sched-time').value || '08:00';
             const detail = document.getElementById('sched-detail').value.trim();
             const amount = parseInt(document.getElementById('sched-amount').value, 10);
-            const deposit = Math.max(0, parseInt(document.getElementById('sched-deposit').value, 10) || 0);
+            const payStatusRadio = document.querySelector('input[name="sched_payment_status"]:checked');
+            const paymentStatus = payStatusRadio ? payStatusRadio.value : 'on_delivery';
+            const paidMethodRadio = document.querySelector('input[name="sched_paid_method"]:checked');
+            const paidMethod = paymentStatus === 'paid' ? (paidMethodRadio ? paidMethodRadio.value : 'Efectivo') : '';
+            const deposit = paymentStatus === 'paid' ? amount : Math.max(0, parseInt(document.getElementById('sched-deposit').value, 10) || 0);
             const depMethodRadio = document.querySelector('input[name="sched_deposit_method"]:checked');
-            const depositMethod = deposit > 0 ? (depMethodRadio ? depMethodRadio.value : 'Efectivo') : '';
+            const depositMethod = (paymentStatus !== 'paid' && deposit > 0) ? (depMethodRadio ? depMethodRadio.value : 'Efectivo') : '';
             const deliveryType = document.getElementById('sched-delivery-type').value;
             const address = document.getElementById('sched-address').value.trim();
 
@@ -4154,9 +4479,67 @@
                 document.getElementById('sched-amount').focus();
                 return;
             }
-            if (deposit > amount) {
+            if (paymentStatus !== 'paid' && deposit > amount) {
                 alert('El anticipo no puede ser mayor al valor total del pedido.');
                 return;
+            }
+
+            let depositLogged = false;
+            let fiadoLogged = false;
+
+            if (paymentStatus === 'paid') {
+                clientSales.push({
+                    id: Date.now(),
+                    type: 'sale',
+                    clientId: client.id,
+                    clientName: client.name,
+                    clientPhone: client.phone || '',
+                    clientType: chosenClientType,
+                    date: getTodayISO(),
+                    detail: `${detail} (Agendado para ${deliveryDate})`,
+                    amount: amount,
+                    paid: true,
+                    paymentMethod: paidMethod,
+                    createdAt: new Date().toISOString()
+                });
+                depositLogged = true;
+                saveClientSales();
+            } else {
+                if (deposit > 0) {
+                    clientSales.push({
+                        id: Date.now(),
+                        type: 'sale',
+                        clientId: client.id,
+                        clientName: client.name,
+                        clientPhone: client.phone || '',
+                        clientType: chosenClientType,
+                        date: getTodayISO(),
+                        detail: `${detail} (Anticipo agendado para ${deliveryDate})`,
+                        amount: deposit,
+                        paid: true,
+                        paymentMethod: depositMethod || 'Efectivo',
+                        createdAt: new Date().toISOString()
+                    });
+                    depositLogged = true;
+                }
+                if (paymentStatus === 'fiado' && (amount - deposit) > 0) {
+                    clientSales.push({
+                        id: Date.now() + 3,
+                        type: 'sale',
+                        clientId: client.id,
+                        clientName: client.name,
+                        clientPhone: client.phone || '',
+                        clientType: chosenClientType,
+                        date: getTodayISO(),
+                        detail: deposit > 0 ? `${detail} (Saldo fiado agendado ${deliveryDate})` : `${detail} (Fiado agendado ${deliveryDate})`,
+                        amount: amount - deposit,
+                        paid: false,
+                        paymentMethod: '',
+                        createdAt: new Date().toISOString()
+                    });
+                    fiadoLogged = true;
+                }
+                if (depositLogged || fiadoLogged) saveClientSales();
             }
 
             scheduledOrders.push({
@@ -4173,6 +4556,10 @@
                 amount: amount,
                 deposit: deposit,
                 depositMethod: depositMethod,
+                paymentStatus: paymentStatus,
+                paidMethod: paidMethod,
+                depositLogged: depositLogged,
+                fiadoLogged: fiadoLogged,
                 status: 'pending',
                 createdAt: new Date().toISOString()
             });
@@ -4181,16 +4568,14 @@
             initAgendaDefaults();
             renderScheduledOrders();
             updateClientsSummary();
+            updateAccountingSummary();
 
             document.getElementById('sched-client-name').value = '';
             document.getElementById('sched-client-phone').value = '';
-            document.getElementById('sched-detail').value = '';
-            document.getElementById('sched-amount').value = '';
             document.getElementById('sched-deposit').value = '';
             document.getElementById('sched-address').value = '';
-            if (document.getElementById('sched-qty-grande')) document.getElementById('sched-qty-grande').value = '0';
-            if (document.getElementById('sched-qty-mediano')) document.getElementById('sched-qty-mediano').value = '0';
-            toggleSchedDepositMethod();
+            resetAdminPicker('sched', true);
+            toggleSchedPaymentFields();
             showToast("Pedido Agendado", `${client.name} para el ${deliveryDate}`);
         }
 
@@ -4243,37 +4628,58 @@
                 const deposit = Number(order.deposit) || 0;
                 const remaining = Math.max(0, total - deposit);
 
-                if (deposit > 0) {
-                    clientSales.push({
-                        id: Date.now(),
-                        type: 'sale',
-                        clientId: order.clientId,
-                        clientName: order.clientName,
-                        clientPhone: order.clientPhone || '',
-                        date: order.deliveryDate,
-                        detail: `${order.detail} (Anticipo pedido agendado)`,
-                        amount: deposit,
-                        paid: true,
-                        paymentMethod: order.depositMethod || 'Efectivo',
-                        createdAt: new Date().toISOString()
-                    });
-                }
+                if (order.paymentStatus === 'paid') {
+                    // Full payment already recorded in clientSales when scheduled
+                } else if (order.fiadoLogged) {
+                    // Fiado already recorded in clientSales; if paid upon delivery, register a payment/abono
+                    if (outcome !== 'Fiado' && remaining > 0) {
+                        clientSales.push({
+                            id: Date.now() + 2,
+                            type: 'payment',
+                            clientId: order.clientId,
+                            clientName: order.clientName,
+                            clientPhone: order.clientPhone || '',
+                            date: getTodayISO(),
+                            detail: `Pago pedido agendado (${order.detail})`,
+                            amount: remaining,
+                            paid: true,
+                            paymentMethod: outcome,
+                            createdAt: new Date().toISOString()
+                        });
+                    }
+                } else {
+                    if (deposit > 0 && !order.depositLogged) {
+                        clientSales.push({
+                            id: Date.now(),
+                            type: 'sale',
+                            clientId: order.clientId,
+                            clientName: order.clientName,
+                            clientPhone: order.clientPhone || '',
+                            date: order.deliveryDate,
+                            detail: `${order.detail} (Anticipo pedido agendado)`,
+                            amount: deposit,
+                            paid: true,
+                            paymentMethod: order.depositMethod || 'Efectivo',
+                            createdAt: new Date().toISOString()
+                        });
+                    }
 
-                if (remaining > 0) {
-                    const isFiado = (outcome === 'Fiado');
-                    clientSales.push({
-                        id: Date.now() + 2,
-                        type: 'sale',
-                        clientId: order.clientId,
-                        clientName: order.clientName,
-                        clientPhone: order.clientPhone || '',
-                        date: getTodayISO(),
-                        detail: deposit > 0 ? `${order.detail} (Saldo restante)` : order.detail,
-                        amount: remaining,
-                        paid: !isFiado,
-                        paymentMethod: isFiado ? '' : outcome,
-                        createdAt: new Date().toISOString()
-                    });
+                    if (remaining > 0) {
+                        const isFiado = (outcome === 'Fiado');
+                        clientSales.push({
+                            id: Date.now() + 2,
+                            type: 'sale',
+                            clientId: order.clientId,
+                            clientName: order.clientName,
+                            clientPhone: order.clientPhone || '',
+                            date: getTodayISO(),
+                            detail: deposit > 0 ? `${order.detail} (Saldo restante)` : order.detail,
+                            amount: remaining,
+                            paid: !isFiado,
+                            paymentMethod: isFiado ? '' : outcome,
+                            createdAt: new Date().toISOString()
+                        });
+                    }
                 }
                 saveClientSales();
                 updateClientsSummary();
@@ -4369,6 +4775,12 @@
 
                 const remaining = Math.max(0, (Number(o.amount) || 0) - (Number(o.deposit) || 0));
                 const showDeliverBox = !isDelivered && openDeliverOrderId === o.id;
+                const payStatus = o.paymentStatus || 'on_delivery';
+                const payBadge = payStatus === 'paid'
+                    ? `<span class="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-md">✅ Ya Pagó (${escapeHtml(o.paidMethod || 'Efectivo')})</span>`
+                    : (payStatus === 'fiado'
+                        ? `<span class="text-[9px] font-black bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded-md">📝 Fiado en cuenta</span>`
+                        : `<span class="text-[9px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded-md">⏳ Cobra al entregar</span>`);
 
                 return `
                     <div class="bg-white border ${borderCls} rounded-2xl p-3 shadow-xs space-y-2">
@@ -4376,6 +4788,7 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     ${dayBadge}
+                                    ${payBadge}
                                     <span class="text-[10px] font-extrabold text-brand-900">${escapeHtml(o.deliveryDate)} • ${escapeHtml(formatTime12h(o.deliveryTime))}</span>
                                 </div>
                                 <h5 class="text-xs font-extrabold text-slate-900 mt-1">${escapeHtml(o.clientName)}</h5>
@@ -4386,14 +4799,14 @@
                             </div>
                             <div class="text-right shrink-0">
                                 <p class="text-xs font-black text-brand-950">$${Number(o.amount).toLocaleString('es-CO')}</p>
-                                ${o.deposit > 0 ? `<p class="text-[9px] font-bold text-emerald-700">Abonó $${Number(o.deposit).toLocaleString('es-CO')}</p><p class="text-[9px] font-bold text-rose-700">Resta $${remaining.toLocaleString('es-CO')}</p>` : ''}
+                                ${payStatus !== 'paid' && o.deposit > 0 ? `<p class="text-[9px] font-bold text-emerald-700">Abonó $${Number(o.deposit).toLocaleString('es-CO')}</p><p class="text-[9px] font-bold text-rose-700">Resta $${remaining.toLocaleString('es-CO')}</p>` : ''}
                             </div>
                         </div>
 
                         <div class="flex items-center gap-1 flex-wrap pt-1 border-t border-slate-100">
                             ${!isDelivered ? `
                                 <button onclick="toggleDeliverOptions(${o.id})" class="py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black transition">
-                                    ✅ Entregar / Cobrar
+                                    ${payStatus === 'paid' ? '✅ Marcar Entregado' : '✅ Entregar / Cobrar'}
                                 </button>
                             ` : ''}
                             ${o.clientPhone ? `
@@ -4406,18 +4819,23 @@
                             </button>
                         </div>
 
-                        ${showDeliverBox ? `
+                        ${showDeliverBox ? (payStatus === 'paid' ? `
                             <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
-                                <p class="text-[10px] font-extrabold text-emerald-950">¿Cómo pagó el saldo${o.deposit > 0 ? ` ($${remaining.toLocaleString('es-CO')})` : ''}? (Se registra en Clientes):</p>
+                                <p class="text-[10px] font-extrabold text-emerald-950">Este pedido ya fue pagado (${escapeHtml(o.paidMethod || 'Efectivo')}). ¿Confirmas que ya se entregó?</p>
+                                <button onclick="completeScheduledOrder(${o.id}, 'skip')" class="w-full py-2 rounded-lg bg-emerald-600 text-white text-[10px] font-black">✅ Confirmar Entregado</button>
+                            </div>
+                        ` : `
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
+                                <p class="text-[10px] font-extrabold text-emerald-950">¿Cómo pagó el saldo${o.deposit > 0 ? ` ($${remaining.toLocaleString('es-CO')})` : ''}? (Se actualiza en Clientes):</p>
                                 <div class="grid grid-cols-2 gap-1.5 text-[10px]">
                                     <button onclick="completeScheduledOrder(${o.id}, 'Efectivo')" class="py-1.5 px-2 rounded-lg bg-white border border-emerald-300 font-bold text-emerald-900 hover:bg-emerald-100">💵 Pagó Efectivo</button>
                                     <button onclick="completeScheduledOrder(${o.id}, 'Nequi')" class="py-1.5 px-2 rounded-lg bg-white border border-purple-300 font-bold text-purple-900 hover:bg-purple-100">🟣 Pagó Nequi</button>
                                     <button onclick="completeScheduledOrder(${o.id}, 'Daviplata')" class="py-1.5 px-2 rounded-lg bg-white border border-red-300 font-bold text-red-900 hover:bg-red-100">🔴 Pagó Daviplata</button>
-                                    <button onclick="completeScheduledOrder(${o.id}, 'Fiado')" class="py-1.5 px-2 rounded-lg bg-white border border-rose-300 font-bold text-rose-900 hover:bg-rose-100">⏳ Quedó Fiado</button>
+                                    <button onclick="completeScheduledOrder(${o.id}, '${payStatus === 'fiado' ? 'skip' : 'Fiado'}')" class="py-1.5 px-2 rounded-lg bg-white border border-rose-300 font-bold text-rose-900 hover:bg-rose-100">${payStatus === 'fiado' ? '📝 Sigue en Fiado' : '⏳ Quedó Fiado'}</button>
                                 </div>
-                                <button onclick="completeScheduledOrder(${o.id}, 'skip')" class="w-full text-[9px] font-bold text-slate-500 hover:underline pt-0.5">Solo marcar entregado (sin sumar a Clientes)</button>
+                                ${payStatus !== 'fiado' ? `<button onclick="completeScheduledOrder(${o.id}, 'skip')" class="w-full text-[9px] font-bold text-slate-500 hover:underline pt-0.5">Solo marcar entregado (sin sumar a Clientes)</button>` : ''}
                             </div>
-                        ` : ''}
+                        `) : ''}
                     </div>
                 `;
             }).join('');

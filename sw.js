@@ -1,4 +1,4 @@
-const CACHE_NAME = 'casa-del-bunuelo-v8';
+const CACHE_NAME = 'casa-del-bunuelo-v10';
 const ASSETS = [
   './',
   './index.html',
