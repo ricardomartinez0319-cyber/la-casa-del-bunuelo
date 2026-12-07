@@ -741,8 +741,8 @@
                             <span id="admin-agenda-badge" class="hidden absolute top-0.5 right-0.5 bg-amber-600 text-white text-[8px] font-black px-1 rounded-full leading-tight">0</span>
                         </button>
                         <button onclick="switchAdminTab('expenses')" id="admin-tab-btn-expenses" class="py-1.5 px-1 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-slate-900">
-                            <i class="fa-solid fa-receipt text-amber-600 text-xs"></i>
-                            <span>Gastos</span>
+                            <i class="fa-solid fa-cash-register text-amber-600 text-xs"></i>
+                            <span>Caja</span>
                         </button>
                         <button onclick="switchAdminTab('clients')" id="admin-tab-btn-clients" class="relative py-1.5 px-1 rounded-xl text-[10px] font-bold transition flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:text-slate-900">
                             <i class="fa-solid fa-users text-amber-600 text-xs"></i>
@@ -981,6 +981,41 @@
                                 </div>
                             </div>
 
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-1">Tipo de Cliente (Solo Admin) *</label>
+                                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sched_client_type" value="final" checked onchange="recalcAdminOrderCalculator('sched')" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-brand-600 peer-checked:bg-amber-100 text-center font-bold">
+                                            👤 Cliente Final
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sched_client_type" value="distribuidor" onchange="recalcAdminOrderCalculator('sched')" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-indigo-600 peer-checked:bg-indigo-100 text-indigo-950 text-center font-bold">
+                                            🏪 Distribuidor
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="bg-white border border-amber-200 rounded-xl p-2 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[9px] font-extrabold text-slate-700 uppercase">Calculadora rápida de buñuelos (Opc.)</span>
+                                    <span id="sched-price-hint" class="text-[9px] font-bold text-amber-800">Grande $2.500 • Med. $1.300</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div>
+                                        <label class="block text-[9px] font-bold text-slate-500">Cant. Grandes</label>
+                                        <input type="number" id="sched-qty-grande" min="0" value="0" oninput="recalcAdminOrderCalculator('sched')" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[9px] font-bold text-slate-500">Cant. Medianos</label>
+                                        <input type="number" id="sched-qty-mediano" min="0" value="0" oninput="recalcAdminOrderCalculator('sched')" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="grid grid-cols-2 gap-2 text-xs">
                                 <div>
                                     <label class="block text-[9px] font-bold text-slate-600 mb-0.5">¿Para qué fecha? *</label>
@@ -1061,21 +1096,39 @@
                         </div>
                     </div>
 
-                    <!-- TAB 3: CONTABILIDAD / GASTOS POR FACTURA -->
+                    <!-- TAB 3: FLUJO DE CAJA & GASTOS POR FACTURA -->
                     <div id="admin-view-expenses" class="hidden space-y-3">
-                        <!-- Resumen Contable -->
-                        <div class="grid grid-cols-3 gap-1.5 text-center">
-                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
-                                <span class="text-[9px] font-bold text-emerald-800 block uppercase">Cobrado</span>
-                                <span id="acc-total-income" class="text-xs font-black text-emerald-950 block mt-0.5">$0</span>
+                        <!-- Flujo de Caja (Ventas - Gastos discriminado por medio de pago) -->
+                        <div class="bg-gradient-to-br from-brand-950 to-amber-950 text-white rounded-2xl p-3.5 space-y-2.5 shadow-sm border border-amber-400/30">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 block">💰 Flujo de Caja (Lo que debe haber)</span>
+                                    <p class="text-[10px] text-amber-100/80">
+                                        Ventas cobradas (<span id="acc-total-income" class="font-bold text-emerald-300">$0</span>) − Gastos (<span id="acc-total-expenses" class="font-bold text-rose-300">$0</span>)
+                                    </p>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="text-[9px] text-amber-200 uppercase font-bold block">Total Neto</span>
+                                    <span id="acc-net-balance" class="text-base font-black text-white block">$0</span>
+                                </div>
                             </div>
-                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-2">
-                                <span class="text-[9px] font-bold text-rose-800 block uppercase">Gastos</span>
-                                <span id="acc-total-expenses" class="text-xs font-black text-rose-950 block mt-0.5">$0</span>
-                            </div>
-                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
-                                <span class="text-[9px] font-bold text-amber-900 block uppercase">Balance</span>
-                                <span id="acc-net-balance" class="text-xs font-black text-brand-950 block mt-0.5">$0</span>
+
+                            <div class="grid grid-cols-3 gap-1.5 text-center">
+                                <div class="bg-white/10 rounded-xl p-2 border border-white/10">
+                                    <span class="text-[9px] font-bold text-emerald-300 block">💵 Efectivo</span>
+                                    <span id="cashflow-net-efectivo" class="text-xs font-black text-white block mt-0.5">$0</span>
+                                    <span id="cashflow-io-efectivo" class="text-[8px] text-amber-100/75 block mt-0.5">+$0 / -$0</span>
+                                </div>
+                                <div class="bg-white/10 rounded-xl p-2 border border-white/10">
+                                    <span class="text-[9px] font-bold text-purple-300 block">🟣 Nequi</span>
+                                    <span id="cashflow-net-nequi" class="text-xs font-black text-white block mt-0.5">$0</span>
+                                    <span id="cashflow-io-nequi" class="text-[8px] text-amber-100/75 block mt-0.5">+$0 / -$0</span>
+                                </div>
+                                <div class="bg-white/10 rounded-xl p-2 border border-white/10">
+                                    <span class="text-[9px] font-bold text-rose-300 block">🔴 Daviplata</span>
+                                    <span id="cashflow-net-daviplata" class="text-xs font-black text-white block mt-0.5">$0</span>
+                                    <span id="cashflow-io-daviplata" class="text-[8px] text-amber-100/75 block mt-0.5">+$0 / -$0</span>
+                                </div>
                             </div>
                         </div>
 
@@ -1134,6 +1187,24 @@
                             <div>
                                 <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Valor Total de la Factura (COP) *</label>
                                 <input type="number" id="expense-amount" placeholder="Ej: 85000" min="1" step="100" class="w-full text-xs font-black bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-1">¿De dónde sale el dinero? *</label>
+                                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="expense_payment_method" value="Efectivo" checked class="peer sr-only">
+                                        <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-emerald-600 peer-checked:bg-emerald-100 peer-checked:text-emerald-950 text-center font-bold">💵 Efectivo</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="expense_payment_method" value="Nequi" class="peer sr-only">
+                                        <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-purple-600 peer-checked:bg-purple-100 peer-checked:text-purple-950 text-center font-bold">🟣 Nequi</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="expense_payment_method" value="Daviplata" class="peer sr-only">
+                                        <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-red-600 peer-checked:bg-red-100 peer-checked:text-red-950 text-center font-bold">🔴 Daviplata</div>
+                                    </label>
+                                </div>
                             </div>
 
                             <button onclick="addExpense()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-black shadow-xs transition active:scale-95">
@@ -1244,6 +1315,24 @@
                                 </div>
                             </div>
 
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-1">Tipo de Cliente *</label>
+                                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="new_client_type" value="final" checked class="peer sr-only">
+                                        <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-brand-600 peer-checked:bg-amber-100 text-center font-bold">
+                                            👤 Cliente Final
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="new_client_type" value="distribuidor" class="peer sr-only">
+                                        <div class="p-2 rounded-xl border border-slate-200 bg-white peer-checked:border-indigo-600 peer-checked:bg-indigo-100 text-indigo-950 text-center font-bold">
+                                            🏪 Distribuidor ($2.000 / $1.000)
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
                             <button onclick="createClientProfile()" class="w-full py-2.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-black shadow-xs transition active:scale-95">
                                 Guardar Cliente
                             </button>
@@ -1271,6 +1360,41 @@
                                 <div>
                                     <label class="block text-[9px] font-bold text-slate-600 mb-0.5">Celular WhatsApp (Opc.)</label>
                                     <input type="tel" id="sale-client-phone" placeholder="Ej: 3101234567" maxlength="10" class="w-full text-xs font-semibold bg-white border border-slate-200 rounded-xl p-2 outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[9px] font-bold text-slate-600 mb-1">¿Es Cliente Final o Distribuidor? *</label>
+                                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sale_client_type" value="final" checked onchange="recalcAdminOrderCalculator('sale')" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-brand-600 peer-checked:bg-amber-100 text-center font-bold">
+                                            👤 Cliente Final
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="sale_client_type" value="distribuidor" onchange="recalcAdminOrderCalculator('sale')" class="peer sr-only">
+                                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white peer-checked:border-indigo-600 peer-checked:bg-indigo-100 text-indigo-950 text-center font-bold">
+                                            🏪 Distribuidor
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="bg-white border border-emerald-200 rounded-xl p-2 space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[9px] font-extrabold text-slate-700 uppercase">Calculadora rápida de buñuelos (Opc.)</span>
+                                    <span id="sale-price-hint" class="text-[9px] font-bold text-emerald-800">Grande $2.500 • Med. $1.300</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div>
+                                        <label class="block text-[9px] font-bold text-slate-500">Cant. Grandes</label>
+                                        <input type="number" id="sale-qty-grande" min="0" value="0" oninput="recalcAdminOrderCalculator('sale')" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[9px] font-bold text-slate-500">Cant. Medianos</label>
+                                        <input type="number" id="sale-qty-mediano" min="0" value="0" oninput="recalcAdminOrderCalculator('sale')" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg p-1.5 outline-none">
+                                    </div>
                                 </div>
                             </div>
 
@@ -3101,6 +3225,63 @@
             if (box) box.classList.toggle('hidden');
         }
 
+        const DISTRIBUTOR_PRICES = { grande: 2000, mediano: 1000 };
+
+        function getUnitPricesForClientType(clientType) {
+            if (clientType === 'distribuidor') {
+                return { grande: DISTRIBUTOR_PRICES.grande, mediano: DISTRIBUTOR_PRICES.mediano };
+            }
+            const bigProd = products.find(p => p.id === 1);
+            const medProd = products.find(p => p.id === 8);
+            return {
+                grande: bigProd ? (Number(bigProd.price) || 2500) : 2500,
+                mediano: medProd ? (Number(medProd.price) || 1300) : 1300
+            };
+        }
+
+        function setClientTypeRadio(prefix, clientType) {
+            const val = clientType === 'distribuidor' ? 'distribuidor' : 'final';
+            const radio = document.querySelector(`input[name="${prefix}_client_type"][value="${val}"]`);
+            if (radio) radio.checked = true;
+            recalcAdminOrderCalculator(prefix);
+        }
+
+        function recalcAdminOrderCalculator(prefix) {
+            const typeRadio = document.querySelector(`input[name="${prefix}_client_type"]:checked`);
+            const clientType = typeRadio ? typeRadio.value : 'final';
+            const prices = getUnitPricesForClientType(clientType);
+
+            const hintEl = document.getElementById(`${prefix}-price-hint`);
+            if (hintEl) {
+                hintEl.innerText = `Grande $${prices.grande.toLocaleString('es-CO')} • Med. $${prices.mediano.toLocaleString('es-CO')}`;
+            }
+
+            const qtyG = Math.max(0, parseInt(document.getElementById(`${prefix}-qty-grande`)?.value, 10) || 0);
+            const qtyM = Math.max(0, parseInt(document.getElementById(`${prefix}-qty-mediano`)?.value, 10) || 0);
+
+            if (qtyG > 0 || qtyM > 0) {
+                const parts = [];
+                if (qtyG > 0) parts.push(`${qtyG}x Grande ($${prices.grande.toLocaleString('es-CO')})`);
+                if (qtyM > 0) parts.push(`${qtyM}x Mediano ($${prices.mediano.toLocaleString('es-CO')})`);
+                const total = (qtyG * prices.grande) + (qtyM * prices.mediano);
+
+                const detailEl = document.getElementById(`${prefix}-detail`);
+                const amtEl = document.getElementById(`${prefix}-amount`);
+                if (detailEl) detailEl.value = parts.join(' + ');
+                if (amtEl) amtEl.value = total;
+            }
+        }
+
+        function toggleClientType(clientId) {
+            const c = clients.find(x => x.id === clientId);
+            if (!c) return;
+            c.clientType = c.clientType === 'distribuidor' ? 'final' : 'distribuidor';
+            saveClients();
+            renderClientSalesList();
+            initAgendaDefaults();
+            showToast("Tipo Actualizado", `${c.name}: ${c.clientType === 'distribuidor' ? '🏪 Distribuidor' : '👤 Cliente Final'}`);
+        }
+
         function handleSaleClientSelectChange() {
             const sel = document.getElementById('sale-client-select');
             const newFields = document.getElementById('sale-new-client-fields');
@@ -3109,6 +3290,8 @@
                 newFields.classList.remove('hidden');
             } else {
                 newFields.classList.add('hidden');
+                const c = clients.find(x => String(x.id) === String(sel.value));
+                if (c) setClientTypeRadio('sale', c.clientType || 'final');
             }
         }
 
@@ -3117,6 +3300,8 @@
             const phone = document.getElementById('new-client-phone').value.trim();
             const address = document.getElementById('new-client-address').value.trim();
             const notes = document.getElementById('new-client-notes').value.trim();
+            const typeRadio = document.querySelector('input[name="new_client_type"]:checked');
+            const clientType = typeRadio ? typeRadio.value : 'final';
 
             if (!name) {
                 alert('Escribe el nombre del cliente.');
@@ -3136,11 +3321,13 @@
                 phone: phone,
                 address: address,
                 notes: notes,
+                clientType: clientType,
                 createdAt: new Date().toISOString()
             };
             clients.unshift(newClient);
             saveClients();
             renderClientSalesList();
+            initAgendaDefaults();
 
             document.getElementById('new-client-name').value = '';
             document.getElementById('new-client-phone').value = '';
@@ -3153,7 +3340,7 @@
                 sel.value = String(newClient.id);
                 handleSaleClientSelectChange();
             }
-            showToast("Cliente Creado", `${name} agregado al directorio`);
+            showToast("Cliente Creado", `${name} (${clientType === 'distribuidor' ? 'Distribuidor' : 'Cliente Final'})`);
         }
 
         function addExpense() {
@@ -3163,6 +3350,8 @@
             const category = document.getElementById('expense-category').value;
             const description = document.getElementById('expense-desc').value.trim();
             const amount = parseInt(document.getElementById('expense-amount').value, 10);
+            const methodRadio = document.querySelector('input[name="expense_payment_method"]:checked');
+            const paymentMethod = methodRadio ? methodRadio.value : 'Efectivo';
 
             if (!description) {
                 alert('Escribe qué compraste en la factura.');
@@ -3183,6 +3372,7 @@
                 category: category,
                 description: description,
                 amount: amount,
+                paymentMethod: paymentMethod,
                 createdAt: new Date().toISOString()
             });
 
@@ -3193,7 +3383,7 @@
             document.getElementById('expense-supplier').value = '';
             document.getElementById('expense-desc').value = '';
             document.getElementById('expense-amount').value = '';
-            showToast("Factura Guardada", `$${amount.toLocaleString('es-CO')} en ${category}`);
+            showToast(`Factura (${paymentMethod})`, `-$${amount.toLocaleString('es-CO')} en ${category}`);
         }
 
         function deleteExpense(id) {
@@ -3204,21 +3394,65 @@
             showToast("Eliminado", "Factura removida de contabilidad.");
         }
 
-        function updateAccountingSummary() {
+        function computeCashFlow() {
             const portfolio = computeGlobalPortfolioTotals();
+            const inBy = {
+                Efectivo: portfolio.byMethod.Efectivo || 0,
+                Nequi: portfolio.byMethod.Nequi || 0,
+                Daviplata: portfolio.byMethod.Daviplata || 0
+            };
+            const outBy = { Efectivo: 0, Nequi: 0, Daviplata: 0 };
+            expenses.forEach(e => {
+                const m = e.paymentMethod || 'Efectivo';
+                outBy[m] = (outBy[m] || 0) + (Number(e.amount) || 0);
+            });
+
             const totalIncome = portfolio.totalPaid;
             const totalExp = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
             const balance = totalIncome - totalExp;
 
+            const netBy = {
+                Efectivo: inBy.Efectivo - outBy.Efectivo,
+                Nequi: inBy.Nequi - outBy.Nequi,
+                Daviplata: inBy.Daviplata - outBy.Daviplata
+            };
+            return { totalIncome, totalExp, balance, totalOwed: portfolio.totalOwed, inBy, outBy, netBy };
+        }
+
+        function formatSignedCurrency(val) {
+            return `${val < 0 ? '-' : ''}$${Math.abs(val).toLocaleString('es-CO')}`;
+        }
+
+        function updateAccountingSummary() {
+            const cf = computeCashFlow();
+
             const incEl = document.getElementById('acc-total-income');
             const expEl = document.getElementById('acc-total-expenses');
             const balEl = document.getElementById('acc-net-balance');
-            if (incEl) incEl.innerText = `$${totalIncome.toLocaleString('es-CO')}`;
-            if (expEl) expEl.innerText = `$${totalExp.toLocaleString('es-CO')}`;
+            if (incEl) incEl.innerText = `$${cf.totalIncome.toLocaleString('es-CO')}`;
+            if (expEl) expEl.innerText = `$${cf.totalExp.toLocaleString('es-CO')}`;
             if (balEl) {
-                balEl.innerText = `${balance < 0 ? '-' : ''}$${Math.abs(balance).toLocaleString('es-CO')}`;
-                balEl.className = `text-xs font-black block mt-0.5 ${balance >= 0 ? 'text-emerald-700' : 'text-rose-700'}`;
+                balEl.innerText = formatSignedCurrency(cf.balance);
+                balEl.className = `text-base font-black block ${cf.balance >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
             }
+
+            const methods = [
+                { key: 'Efectivo', netId: 'cashflow-net-efectivo', ioId: 'cashflow-io-efectivo' },
+                { key: 'Nequi', netId: 'cashflow-net-nequi', ioId: 'cashflow-io-nequi' },
+                { key: 'Daviplata', netId: 'cashflow-net-daviplata', ioId: 'cashflow-io-daviplata' }
+            ];
+            methods.forEach(m => {
+                const netEl = document.getElementById(m.netId);
+                const ioEl = document.getElementById(m.ioId);
+                const netVal = cf.netBy[m.key] || 0;
+                if (netEl) {
+                    netEl.innerText = formatSignedCurrency(netVal);
+                    netEl.className = `text-xs font-black block mt-0.5 ${netVal >= 0 ? 'text-white' : 'text-rose-300'}`;
+                }
+                if (ioEl) {
+                    ioEl.innerText = `+$${(cf.inBy[m.key] || 0).toLocaleString('es-CO')} / -$${(cf.outBy[m.key] || 0).toLocaleString('es-CO')}`;
+                }
+            });
         }
 
         function renderExpensesList() {
@@ -3233,7 +3467,7 @@
             const filtered = expenses.filter(e => {
                 if (monthFilter === 'current' && !(e.date || '').startsWith(currentYM)) return false;
                 if (q) {
-                    const hay = `${e.invoiceNumber} ${e.supplier} ${e.category} ${e.description}`.toLowerCase();
+                    const hay = `${e.invoiceNumber} ${e.supplier} ${e.category} ${e.description} ${e.paymentMethod || ''}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
@@ -3250,6 +3484,7 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="text-[9px] font-black bg-amber-100 text-brand-950 px-2 py-0.5 rounded-md">${escapeHtml(e.category)}</span>
+                                ${formatPaymentMethodBadge(e.paymentMethod || 'Efectivo')}
                                 <span class="text-[9px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">🧾 ${escapeHtml(e.invoiceNumber)}</span>
                                 <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(e.date)}</span>
                             </div>
@@ -3268,29 +3503,29 @@
         }
 
         function copyAccountingSummary() {
-            const portfolio = computeGlobalPortfolioTotals();
-            const totalIncome = portfolio.totalPaid;
-            const totalOwed = portfolio.totalOwed;
-            const totalExp = expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-            const balance = totalIncome - totalExp;
+            const cf = computeCashFlow();
 
-            let text = `📊 *CONTABILIDAD - LA CASA DEL BUÑUELO* (${getTodayISO()})\n`;
-            text += `✅ Ventas y abonos cobrados: $${totalIncome.toLocaleString('es-CO')}\n`;
-            text += `⏳ Por cobrar (fiado): $${totalOwed.toLocaleString('es-CO')}\n`;
-            text += `🧾 Gastos (facturas): $${totalExp.toLocaleString('es-CO')}\n`;
-            text += `💰 Balance neto: ${balance < 0 ? '-' : ''}$${Math.abs(balance).toLocaleString('es-CO')}\n`;
+            let text = `💰 *FLUJO DE CAJA - LA CASA DEL BUÑUELO* (${getTodayISO()})\n`;
+            text += `✅ Ventas cobradas: +$${cf.totalIncome.toLocaleString('es-CO')}\n`;
+            text += `🧾 Gastos (facturas): -$${cf.totalExp.toLocaleString('es-CO')}\n`;
+            text += `💵 *TOTAL QUE DEBE HABER:* ${formatSignedCurrency(cf.balance)}\n`;
+            text += `───────────────────────\n`;
+            text += `• 💵 Efectivo: ${formatSignedCurrency(cf.netBy.Efectivo)} (+$${cf.inBy.Efectivo.toLocaleString('es-CO')} / -$${cf.outBy.Efectivo.toLocaleString('es-CO')})\n`;
+            text += `• 🟣 Nequi: ${formatSignedCurrency(cf.netBy.Nequi)} (+$${cf.inBy.Nequi.toLocaleString('es-CO')} / -$${cf.outBy.Nequi.toLocaleString('es-CO')})\n`;
+            text += `• 🔴 Daviplata: ${formatSignedCurrency(cf.netBy.Daviplata)} (+$${cf.inBy.Daviplata.toLocaleString('es-CO')} / -$${cf.outBy.Daviplata.toLocaleString('es-CO')})\n`;
+            text += `⏳ Por cobrar (fiado): $${cf.totalOwed.toLocaleString('es-CO')}`;
 
             navigator.clipboard.writeText(text).then(() => {
-                showToast("Copiado", "Resumen contable listo para pegar.");
+                showToast("Copiado", "Flujo de caja listo para pegar.");
             }).catch(() => {
-                prompt("Copia tu resumen contable:", text);
+                prompt("Copia tu flujo de caja:", text);
             });
         }
 
         function exportAccountingCSV() {
-            const rows = [['Tipo', 'Fecha', 'Referencia_o_Cliente', 'Categoria_o_Telefono', 'Detalle', 'Estado', 'Valor_COP']];
+            const rows = [['Tipo', 'Fecha', 'Referencia_o_Cliente', 'Medio_o_Categoria', 'Detalle', 'Estado', 'Valor_COP']];
             expenses.forEach(e => {
-                rows.push(['GASTO', e.date, e.invoiceNumber + ' - ' + e.supplier, e.category, e.description, 'Pagado', -Math.abs(Number(e.amount) || 0)]);
+                rows.push(['GASTO', e.date, e.invoiceNumber + ' - ' + e.supplier, `${e.category} (${e.paymentMethod || 'Efectivo'})`, e.description, 'Pagado', -Math.abs(Number(e.amount) || 0)]);
             });
             clientSales.forEach(s => {
                 if (s.type === 'payment') {
@@ -3315,10 +3550,16 @@
         function addClientSale() {
             const sel = document.getElementById('sale-client-select');
             const selectedVal = sel ? sel.value : '__new__';
+            const typeRadio = document.querySelector('input[name="sale_client_type"]:checked');
+            const chosenClientType = typeRadio ? typeRadio.value : 'final';
             let client = null;
 
             if (selectedVal && selectedVal !== '__new__') {
                 client = clients.find(c => String(c.id) === String(selectedVal));
+                if (client && client.clientType !== chosenClientType) {
+                    client.clientType = chosenClientType;
+                    saveClients();
+                }
             }
 
             if (!client) {
@@ -3337,12 +3578,14 @@
                         phone: clientPhone,
                         address: '',
                         notes: '',
+                        clientType: chosenClientType,
                         createdAt: new Date().toISOString()
                     };
                     clients.unshift(client);
                     saveClients();
-                } else if (!client.phone && clientPhone) {
-                    client.phone = clientPhone;
+                } else {
+                    if (!client.phone && clientPhone) client.phone = clientPhone;
+                    client.clientType = chosenClientType;
                     saveClients();
                 }
             }
@@ -3372,6 +3615,7 @@
                 clientId: client.id,
                 clientName: client.name,
                 clientPhone: client.phone || '',
+                clientType: chosenClientType,
                 date: date,
                 detail: detail,
                 amount: amount,
@@ -3389,6 +3633,8 @@
             document.getElementById('sale-client-phone').value = '';
             document.getElementById('sale-detail').value = '';
             document.getElementById('sale-amount').value = '';
+            if (document.getElementById('sale-qty-grande')) document.getElementById('sale-qty-grande').value = '0';
+            if (document.getElementById('sale-qty-mediano')) document.getElementById('sale-qty-mediano').value = '0';
             showToast(paid ? "Venta Pagada" : "Fiado Sumado a Cuenta", `${client.name} • $${amount.toLocaleString('es-CO')}`);
         }
 
@@ -3706,7 +3952,12 @@
                     <div class="bg-white border ${owes ? 'border-rose-300' : 'border-slate-200'} rounded-2xl p-3 shadow-xs space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
-                                <h5 class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</h5>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <h5 class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</h5>
+                                    ${c.clientType === 'distribuidor'
+                                        ? `<span class="text-[9px] font-black bg-indigo-100 text-indigo-900 px-1.5 py-0.5 rounded-md">🏪 Distribuidor</span>`
+                                        : `<span class="text-[9px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-md">👤 Final</span>`}
+                                </div>
                                 ${metaParts.length ? `<p class="text-[9px] text-slate-500 truncate">${metaParts.join(' • ')}</p>` : ''}
                                 <p class="text-[10px] text-slate-600 mt-0.5">
                                     Comprado: <b>$${ledger.totalPurchased.toLocaleString('es-CO')}</b> • Abonado: <b class="text-emerald-700">$${ledger.totalPaid.toLocaleString('es-CO')}</b>
@@ -3742,6 +3993,9 @@
                                 <div class="flex items-center justify-between gap-2 pb-1">
                                     <span class="text-[10px] font-black text-slate-700 uppercase tracking-wide">Histórico de Cuenta</span>
                                     <div class="flex items-center gap-1.5">
+                                        <button onclick="toggleClientType(${c.id})" class="text-[9px] font-bold bg-indigo-50 border border-indigo-200 px-2 py-1 rounded-lg text-indigo-900 hover:bg-indigo-100">
+                                            ${c.clientType === 'distribuidor' ? 'Pasar a Final' : 'Pasar a Distrib.'}
+                                        </button>
                                         <button onclick="copyClientStatement(${c.id})" class="text-[9px] font-bold bg-white border border-slate-200 px-2 py-1 rounded-lg text-slate-700 hover:bg-amber-50">
                                             <i class="fa-solid fa-copy"></i> Copiar Cuenta
                                         </button>
@@ -3817,8 +4071,11 @@
             } else {
                 newFields.classList.add('hidden');
                 const c = clients.find(x => String(x.id) === String(sel.value));
-                if (c && c.address && addrInput && !addrInput.value) {
-                    addrInput.value = c.address;
+                if (c) {
+                    if (c.address && addrInput && !addrInput.value) {
+                        addrInput.value = c.address;
+                    }
+                    setClientTypeRadio('sched', c.clientType || 'final');
                 }
             }
         }
@@ -3834,10 +4091,16 @@
         function addScheduledOrder() {
             const sel = document.getElementById('sched-client-select');
             const selectedVal = sel ? sel.value : '__new__';
+            const typeRadio = document.querySelector('input[name="sched_client_type"]:checked');
+            const chosenClientType = typeRadio ? typeRadio.value : 'final';
             let client = null;
 
             if (selectedVal && selectedVal !== '__new__') {
                 client = clients.find(c => String(c.id) === String(selectedVal));
+                if (client && client.clientType !== chosenClientType) {
+                    client.clientType = chosenClientType;
+                    saveClients();
+                }
             }
             if (!client) {
                 const name = document.getElementById('sched-client-name').value.trim();
@@ -3855,9 +4118,13 @@
                         phone: phone,
                         address: document.getElementById('sched-address').value.trim(),
                         notes: '',
+                        clientType: chosenClientType,
                         createdAt: new Date().toISOString()
                     };
                     clients.unshift(client);
+                    saveClients();
+                } else {
+                    client.clientType = chosenClientType;
                     saveClients();
                 }
             }
@@ -3897,6 +4164,7 @@
                 clientId: client.id,
                 clientName: client.name,
                 clientPhone: client.phone || '',
+                clientType: chosenClientType,
                 deliveryDate: deliveryDate,
                 deliveryTime: deliveryTime,
                 deliveryType: deliveryType,
@@ -3920,6 +4188,8 @@
             document.getElementById('sched-amount').value = '';
             document.getElementById('sched-deposit').value = '';
             document.getElementById('sched-address').value = '';
+            if (document.getElementById('sched-qty-grande')) document.getElementById('sched-qty-grande').value = '0';
+            if (document.getElementById('sched-qty-mediano')) document.getElementById('sched-qty-mediano').value = '0';
             toggleSchedDepositMethod();
             showToast("Pedido Agendado", `${client.name} para el ${deliveryDate}`);
         }
