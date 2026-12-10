@@ -1141,12 +1141,16 @@
                         </div>
 
                         <!-- Filter & Search -->
-                        <div class="flex items-center gap-1.5">
-                            <input type="text" id="agenda-search" oninput="renderScheduledOrders()" placeholder="Buscar pedido o cliente..." class="flex-1 bg-slate-100 text-xs px-3 py-1.5 rounded-xl outline-none focus:bg-white focus:ring-1 focus:ring-brand-500 border border-transparent focus:border-amber-300">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <input type="text" id="agenda-search" oninput="renderScheduledOrders()" placeholder="Buscar pedido o cliente..." class="flex-1 min-w-[120px] bg-slate-100 text-xs px-3 py-1.5 rounded-xl outline-none focus:bg-white focus:ring-1 focus:ring-brand-500 border border-transparent focus:border-amber-300">
                             <select id="agenda-filter" onchange="renderScheduledOrders()" class="bg-slate-100 text-[11px] font-bold px-2 py-1.5 rounded-xl outline-none">
                                 <option value="pending">⏳ Pendientes</option>
                                 <option value="delivered">✅ Entregados</option>
                                 <option value="all">Todos</option>
+                            </select>
+                            <select id="agenda-sort" onchange="renderScheduledOrders()" class="bg-amber-50 text-brand-950 border border-amber-200 text-[11px] font-bold px-2 py-1.5 rounded-xl outline-none">
+                                <option value="recent">🆕 Recientes</option>
+                                <option value="delivery">📅 Entrega</option>
                             </select>
                         </div>
 
@@ -1606,8 +1610,8 @@
                         </div>
 
                         <!-- Filter & Search -->
-                        <div class="flex items-center gap-1.5">
-                            <input type="text" id="client-sales-search" oninput="renderClientSalesList()" placeholder="Buscar cliente por nombre o barrio..." class="flex-1 bg-slate-100 text-xs px-3 py-1.5 rounded-xl outline-none focus:bg-white focus:ring-1 focus:ring-emerald-500 border border-transparent focus:border-emerald-300">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <input type="text" id="client-sales-search" oninput="renderClientSalesList()" placeholder="Buscar cliente o barrio..." class="flex-1 min-w-[120px] bg-slate-100 text-xs px-3 py-1.5 rounded-xl outline-none focus:bg-white focus:ring-1 focus:ring-emerald-500 border border-transparent focus:border-emerald-300">
                             <select id="client-sales-filter" onchange="renderClientSalesList()" class="bg-slate-100 text-[11px] font-bold px-2 py-1.5 rounded-xl outline-none">
                                 <option value="all">Todos</option>
                                 <option value="sold">🛒 Con ventas (Vendido)</option>
@@ -1615,6 +1619,10 @@
                                 <option value="owed">⏳ Fiados (Me deben)</option>
                                 <option value="paid">🟢 Al día ($0 deuda)</option>
                                 <option value="discrepancy">⚠️ Con descuadre</option>
+                            </select>
+                            <select id="client-sales-sort" onchange="renderClientSalesList()" class="bg-amber-50 text-brand-950 border border-amber-200 text-[11px] font-bold px-2 py-1.5 rounded-xl outline-none">
+                                <option value="recent">🆕 Más recientes</option>
+                                <option value="oldest">📅 Más antiguos</option>
                             </select>
                         </div>
 
@@ -4779,37 +4787,43 @@
         }
 
         function getClientChronoInfo(c, ledger) {
-            let dt = null;
-            if (c && c.createdAt) {
-                const parsed = new Date(c.createdAt);
-                if (!isNaN(parsed.getTime())) dt = parsed;
-            }
-            if (!dt && ledger && Array.isArray(ledger.timeline) && ledger.timeline.length > 0) {
-                const firstMov = ledger.timeline[0];
-                if (firstMov.createdAt) {
-                    const parsed = new Date(firstMov.createdAt);
-                    if (!isNaN(parsed.getTime())) dt = parsed;
-                } else if (firstMov.date) {
-                    const parsed = new Date(`${firstMov.date}T00:00:00`);
-                    if (!isNaN(parsed.getTime())) dt = parsed;
+            let bestDt = null;
+            const considerDate = (val, fallbackIsoDate) => {
+                let d = null;
+                if (val) {
+                    const parsed = new Date(val);
+                    if (!isNaN(parsed.getTime())) d = parsed;
+                } else if (fallbackIsoDate) {
+                    const parsed = new Date(`${fallbackIsoDate}T12:00:00`);
+                    if (!isNaN(parsed.getTime())) d = parsed;
                 }
-            }
-            if (!dt && c && Number(c.id) > 1000000000000) {
-                const parsed = new Date(Number(c.id));
-                if (!isNaN(parsed.getTime())) dt = parsed;
-            }
-            if (!dt) dt = new Date(0);
+                if (d && (!bestDt || d.getTime() > bestDt.getTime())) {
+                    bestDt = d;
+                }
+            };
 
-            const yyyy = dt.getFullYear();
-            const mm = String(dt.getMonth() + 1).padStart(2, '0');
-            const dd = String(dt.getDate()).padStart(2, '0');
-            const hh = String(dt.getHours()).padStart(2, '0');
-            const min = String(dt.getMinutes()).padStart(2, '0');
+            if (c && c.createdAt) considerDate(c.createdAt, null);
+            if (ledger && Array.isArray(ledger.timeline)) {
+                ledger.timeline.forEach(m => {
+                    considerDate(m.createdAt, m.date);
+                });
+            }
+            if (!bestDt && c && Number(c.id) > 1000000000000) {
+                const parsed = new Date(Number(c.id));
+                if (!isNaN(parsed.getTime())) bestDt = parsed;
+            }
+            if (!bestDt) bestDt = new Date(0);
+
+            const yyyy = bestDt.getFullYear();
+            const mm = String(bestDt.getMonth() + 1).padStart(2, '0');
+            const dd = String(bestDt.getDate()).padStart(2, '0');
+            const hh = String(bestDt.getHours()).padStart(2, '0');
+            const min = String(bestDt.getMinutes()).padStart(2, '0');
             return {
                 dateKey: `${yyyy}-${mm}-${dd}`,
-                hourNum: dt.getHours(),
+                hourNum: bestDt.getHours(),
                 time24: `${hh}:${min}`,
-                ms: dt.getTime()
+                ms: bestDt.getTime()
             };
         }
 
@@ -4828,6 +4842,7 @@
 
             const q = (document.getElementById('client-sales-search')?.value || '').toLowerCase().trim();
             const filterMode = document.getElementById('client-sales-filter')?.value || 'all';
+            const sortMode = document.getElementById('client-sales-sort')?.value || 'recent';
 
             let rows = clients.map(c => {
                 const ledger = computeClientLedger(c.id);
@@ -4850,13 +4865,13 @@
             });
 
             rows.sort((a, b) => {
-                const dateCmp = a.chrono.dateKey.localeCompare(b.chrono.dateKey);
-                if (dateCmp !== 0) return dateCmp;
-                const hourCmp = a.chrono.hourNum - b.chrono.hourNum;
-                if (hourCmp !== 0) return hourCmp;
-                const nameCmp = String(a.client.name || '').localeCompare(String(b.client.name || ''), 'es', { sensitivity: 'base' });
-                if (nameCmp !== 0) return nameCmp;
-                return a.chrono.ms - b.chrono.ms;
+                if (sortMode === 'oldest') {
+                    if (a.chrono.ms !== b.chrono.ms) return a.chrono.ms - b.chrono.ms;
+                    return (Number(a.client.id) || 0) - (Number(b.client.id) || 0);
+                }
+                // Default: most recent order / client first for clear production order
+                if (b.chrono.ms !== a.chrono.ms) return b.chrono.ms - a.chrono.ms;
+                return (Number(b.client.id) || 0) - (Number(a.client.id) || 0);
             });
 
             const filterBanner = document.getElementById('clients-filter-banner');
@@ -5484,6 +5499,7 @@
 
             const q = (document.getElementById('agenda-search')?.value || '').toLowerCase().trim();
             const filter = document.getElementById('agenda-filter')?.value || 'pending';
+            const sortMode = document.getElementById('agenda-sort')?.value || 'recent';
 
             const filtered = scheduledOrders.filter(o => {
                 if (filter === 'pending' && o.status === 'delivered') return false;
@@ -5494,11 +5510,17 @@
                 }
                 return true;
             }).slice().sort((a, b) => {
-                const dateCmp = String(a.deliveryDate || '').localeCompare(String(b.deliveryDate || ''));
-                if (dateCmp !== 0) return dateCmp;
-                const timeCmp = String(a.deliveryTime || '').localeCompare(String(b.deliveryTime || ''));
-                if (timeCmp !== 0) return timeCmp;
-                return String(a.clientName || '').localeCompare(String(b.clientName || ''), 'es', { sensitivity: 'base' });
+                const aMs = a.createdAt ? (new Date(a.createdAt).getTime() || 0) : (Number(a.id) || 0);
+                const bMs = b.createdAt ? (new Date(b.createdAt).getTime() || 0) : (Number(b.id) || 0);
+                if (sortMode === 'delivery') {
+                    const dateCmp = String(a.deliveryDate || '').localeCompare(String(b.deliveryDate || ''));
+                    if (dateCmp !== 0) return dateCmp;
+                    const timeCmp = String(a.deliveryTime || '').localeCompare(String(b.deliveryTime || ''));
+                    if (timeCmp !== 0) return timeCmp;
+                    return bMs - aMs;
+                }
+                if (bMs !== aMs) return bMs - aMs;
+                return (Number(b.id) || 0) - (Number(a.id) || 0);
             });
 
             if (filtered.length === 0) {
